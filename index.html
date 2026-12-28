@@ -175,6 +175,13 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
 @keyframes voicePulse{0%,100%{transform:translateY(-2px) scale(1)}50%{transform:translateY(-4px) scale(1.04)}}
 @media(prefers-reduced-motion:reduce){#voiceAskBtn.listening{animation:none}}
 @media(prefers-reduced-motion:reduce){button,select,.swatch{transition:none}}
+.wird-item{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border:2px solid rgba(201,162,39,.55);border-radius:16px;padding:12px 14px;margin:10px 0;font-size:20px}
+.wird-item input{width:30px;height:30px;flex:0 0 auto;margin-top:6px}
+.wird-item.done{opacity:.6}
+.wird-item.done .wird-text{text-decoration:line-through}
+.quiz-opt{display:block;width:100%;text-align:right;margin:10px 0;font-size:20px}
+.quiz-opt.right{background:linear-gradient(180deg,#2e9e5b,#1e7a43);color:#fff}
+.quiz-opt.wrong{background:linear-gradient(180deg,#b03a2e,#8c2b21);color:#fff}
 @media(max-width:480px){.grid{grid-template-columns:repeat(2,1fr)}header h1{font-size:28px}.verse{font-size:24px}}
 </style>
 </head>
@@ -189,6 +196,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
   <button data-page="prayer">الصلاة</button>
   <button data-page="calendar">التقويم</button>
   <button data-page="adhkar">الأذكار</button>
+  <button data-page="wird">الورد والمسابقة</button>
   <button data-page="sebha">السبحة</button>
   <button data-page="card">بطاقة اليوم</button>
   <button data-page="quran">المصحف والتلاوة</button>
@@ -230,6 +238,11 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
     <p class="bigtext" id="heartText"></p>
   </div>
   <div class="card">
+    <h2>ورد النهاردة ودعاء ومسابقة</h2>
+    <p class="bigtext" id="wirdTeaser"></p>
+    <div class="row"><button class="gold" id="goWird">افتح الورد والمسابقة</button></div>
+  </div>
+  <div class="card">
     <h2>ابعت التطبيق لحد بتحبه</h2>
     <p class="note">صدقة جارية: ابعت رابط المشكاة لأهلك وأحبابك واتساب أو ماسنجر.</p>
     <div class="row">
@@ -268,16 +281,17 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
   <div class="card">
     <h2>تنبيهات الصلاة</h2>
     <div class="row">
-      <label>تنبيه قبل الفرض
+      <label>تنبيه قبل الأذان
         <select id="alertBefore">
           <option value="0">بدون تنبيه</option>
           <option value="5">قبل 5 دقائق</option>
           <option value="10">قبل 10 دقائق</option>
           <option value="15" selected>قبل 15 دقيقة</option>
+          <option value="30">قبل 30 دقيقة</option>
         </select>
       </label>
       <label><input type="checkbox" id="adhanAt" checked> الأذان وقت الفرض</label>
-      <label><input type="checkbox" id="alertAt" checked> تنبيه عند دخول الوقت بالظبط</label>
+      <label><input type="checkbox" id="alertAt" checked> تنبيه مع الأذان بالظبط</label>
     </div>
     <div class="row" style="margin-top:12px">
       <label>صوت الأذان
@@ -321,6 +335,31 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
   </div>
 </section>
 <!-- السبحة -->
+<!-- الورد اليومي ودعاء كل يوم والمسابقة الدينية -->
+<section class="page" id="page-wird">
+  <div class="card">
+    <h2>الورد اليومي</h2>
+    <p class="note">ورد بسيط بيتغير كل يوم: قراءة وذكر ودعاء، وعلم على اللي خلصته وبيتحفظ على موبايلك.</p>
+    <div id="wirdList"></div>
+    <p class="src" id="wirdSrc"></p>
+    <p class="note" id="wirdState"></p>
+  </div>
+  <div class="card">
+    <h2>دعاء كل يوم</h2>
+    <div class="verse" id="duaText"></div>
+    <p class="src" id="duaSrc" style="text-align:center"></p>
+    <div class="row"><button class="gold" id="copyDua">انسخ الدعاء وابعه لحد بتحبه</button></div>
+    <p class="note" id="duaState"></p>
+  </div>
+  <div class="card">
+    <h2>مسابقة دينية</h2>
+    <p class="note">سؤال جديد كل يوم، اختار الإجابة وهيظهر لك الصح وشرحه ومصدره.</p>
+    <p class="bigtext" id="quizQ"></p>
+    <div id="quizOpts"></div>
+    <p class="note" id="quizState"></p>
+    <p class="src" id="quizSrc"></p>
+  </div>
+</section>
 <section class="page" id="page-sebha">
   <div class="card sebha">
     <h2>السبحة</h2>
@@ -677,6 +716,115 @@ $('verseSrc').textContent=verse.src+' النص القرآني من المصحف 
 verse.irab.forEach(x=>{const li=document.createElement('li');li.textContent=x;$('verseIrab').appendChild(li)});
 $('amalText').textContent=AMAL[dayIdx];
 $('heartText').textContent=HEART[dayIdx];
+/* الورد اليومي ودعاء كل يوم والمسابقة الدينية – بمصادر مكتوبة */
+const WIRD=[
+ {q:"اقرأ سورة الملك قبل ما تنام",d:"سبحان الله وبحمده 100 مرة",s:"سورة الملك ثلاثون آية تشفع لصاحبها: رواه أبو داود 1400 والترمذي 2891 وابن ماجه 3786 وحسنه الترمذي. وسبحان الله وبحمده مائة مرة: رواه مسلم 2692"},
+ {q:"اقرأ آية الكرسي بعد كل صلاة",d:"سيد الاستغفار مرة الصبح ومرة بالليل",s:"آية الكرسي سورة البقرة 255، وفضلها بعد الصلاة رواه النسائي في عمل اليوم والليلة وصححه الألباني. وسيد الاستغفار رواه البخاري 6306"},
+ {q:"اقرأ آخر آيتين من سورة البقرة بالليل",d:"لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير 100 مرة",s:"خواتيم البقرة: رواه البخاري 5009 ومسلم 807. والتهليل مائة مرة: رواه البخاري 3293 ومسلم 2691"},
+ {q:"اقرأ سورة الإخلاص والمعوذتين 3 مرات الصبح و3 بالليل",d:"بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم 3 مرات",s:"الإخلاص والمعوذتان: رواه أبو داود 5082 والترمذي 3575. وبسم الله الذي لا يضر: رواه أبو داود 5088 والترمذي 3388"},
+ {q:"اقرأ 5 صفحات من المصحف من المكان اللي وقفت عنده",d:"أستغفر الله 100 مرة",s:"قال النبي صلى الله عليه وسلم: إني لأستغفر الله في اليوم مائة مرة، رواه مسلم 2702"},
+ {q:"اقرأ سورة الكهف أو أول 10 آيات منها وتدبرها",d:"صل على النبي صلى الله عليه وسلم 100 مرة",s:"من قرأ أول عشر آيات من الكهف عصم من الدجال: رواه مسلم 809. ومن صلى على النبي صلاة صلى الله عليه بها عشرا: رواه مسلم 384"},
+ {q:"اقرأ 5 صفحات من المصحف من المكان اللي وقفت عنده",d:"لا حول ولا قوة إلا بالله 100 مرة",s:"لا حول ولا قوة إلا بالله كنز من كنوز الجنة: رواه البخاري 4205 ومسلم 2704"},
+ {q:"اقرأ سورة الملك قبل ما تنام",d:"سبحان الله العظيم وبحمده 100 مرة",s:"سورة الملك: رواه أبو داود 1400 والترمذي 2891. وسبحان الله العظيم وبحمده غرست له نخلة في الجنة: رواه الترمذي 3464 وصححه الألباني"},
+ {q:"اقرأ آية الكرسي قبل ما تنام",d:"رضيت بالله ربا، وبالإسلام دينا، وبمحمد صلى الله عليه وسلم نبيا 3 مرات",s:"آية الكرسي قبل النوم: رواه البخاري 2311. ورضيت بالله ربا: رواه أبو داود 5072"},
+ {q:"اقرأ 5 صفحات من المصحف من المكان اللي وقفت عنده",d:"سبحان الله وبحمده، سبحان الله العظيم 100 مرة",s:"كلمتان خفيفتان على اللسان ثقيلتان في الميزان: رواه البخاري 6682 ومسلم 2694"},
+ {q:"اقرأ آخر آيتين من سورة البقرة بالليل",d:"اللهم صل على محمد وعلى آل محمد 100 مرة",s:"خواتيم البقرة: رواه البخاري 5009 ومسلم 807. والصلاة على النبي: رواه مسلم 384"},
+ {q:"اقرأ سورة الإخلاص والمعوذتين 3 مرات الصبح و3 بالليل",d:"أعوذ بكلمات الله التامات من شر ما خلق 3 مرات بالليل",s:"الإخلاص والمعوذتان: رواه أبو داود 5082 والترمذي 3575. وأعوذ بكلمات الله: رواه مسلم 2709"},
+ {q:"اقرأ 5 صفحات من المصحف من المكان اللي وقفت عنده",d:"سيد الاستغفار مرة الصبح ومرة بالليل",s:"سيد الاستغفار رواه البخاري 6306"},
+ {q:"اقرأ سورة الملك قبل ما تنام",d:"لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير 10 مرات بعد الفجر والمغرب",s:"سورة الملك: رواه أبو داود 1400 والترمذي 2891. والتهليل عشر مرات: رواه الترمذي 3474 وحسنه الألباني"}
+];
+const DUA=[
+ {t:"ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار",s:"سورة البقرة الآية 201، وكان أكثر دعاء النبي صلى الله عليه وسلم: رواه البخاري 6389 ومسلم 2690"},
+ {t:"اللهم إني أسألك العفو والعافية في الدنيا والآخرة، اللهم إني أسألك العفو والعافية في ديني ودنياي وأهلي ومالي",s:"رواه أبو داود 5074 وابن ماجه 3871 وصححه الألباني"},
+ {t:"يا مقلب القلوب ثبت قلبي على دينك",s:"رواه الترمذي 3522 وصححه الألباني"},
+ {t:"اللهم أعني على ذكرك وشكرك وحسن عبادتك",s:"رواه أبو داود 1522 والنسائي 1303 وصححه الألباني"},
+ {t:"اللهم إني أعوذ بك من الهم والحزن، والعجز والكسل، والبخل والجبن، وضلع الدين وغلبة الرجال",s:"رواه البخاري 6369"},
+ {t:"رب اشرح لي صدري ويسر لي أمري واحلل عقدة من لساني يفقهوا قولي",s:"دعاء سيدنا موسى عليه السلام: سورة طه الآيات 25 إلى 28"},
+ {t:"ربنا لا تزغ قلوبنا بعد إذ هديتنا وهب لنا من لدنك رحمة إنك أنت الوهاب",s:"سورة آل عمران الآية 8"},
+ {t:"اللهم آت نفسي تقواها، وزكها أنت خير من زكاها، أنت وليها ومولاها",s:"رواه مسلم 2722"},
+ {t:"اللهم إني أسألك الهدى والتقى والعفاف والغنى",s:"رواه مسلم 2721"},
+ {t:"اللهم مصرف القلوب صرف قلوبنا على طاعتك",s:"رواه مسلم 2654"},
+ {t:"ربنا اغفر لنا ذنوبنا وإسرافنا في أمرنا وثبت أقدامنا وانصرنا على القوم الكافرين",s:"سورة آل عمران الآية 147"},
+ {t:"لا إله إلا أنت سبحانك إني كنت من الظالمين",s:"دعاء سيدنا يونس عليه السلام: سورة الأنبياء الآية 87، ورواه الترمذي 3505"},
+ {t:"اللهم إني أسألك من الخير كله عاجله وآجله، ما علمت منه وما لم أعلم، وأعوذ بك من الشر كله عاجله وآجله، ما علمت منه وما لم أعلم",s:"رواه ابن ماجه 3846 وصححه الألباني"},
+ {t:"اللهم قني عذابك يوم تبعث عبادك",s:"رواه أبو داود 5045 والترمذي 3398 وصححه الألباني"}
+];
+const QUIZ=[
+ {q:"ما أول سورة نزلت من القرآن الكريم؟",o:["سورة الفاتحة","سورة العلق","سورة المدثر"],a:1,e:"أول ما نزل أول خمس آيات من سورة العلق في غار حراء.",s:"رواه البخاري 3 ومسلم 160"},
+ {q:"ما أطول سورة في القرآن الكريم؟",o:["سورة آل عمران","سورة النساء","سورة البقرة"],a:2,e:"سورة البقرة أطول سور القرآن، وآياتها 286 آية.",s:"المصحف الشريف، سورة البقرة"},
+ {q:"كم عدد أجزاء القرآن الكريم؟",o:["20 جزءا","30 جزءا","40 جزءا"],a:1,e:"القرآن الكريم مقسم إلى 30 جزءا.",s:"المصحف الشريف"},
+ {q:"من أول من أسلم من الرجال الأحرار؟",o:["عمر بن الخطاب","حمزة بن عبد المطلب","أبو بكر الصديق"],a:2,e:"أبو بكر الصديق رضي الله عنه أول من أسلم من الرجال الأحرار.",s:"سيرة ابن هشام، والرحيق المختوم"},
+ {q:"في أي سنة هجرية كانت غزوة بدر الكبرى؟",o:["السنة الثانية","السنة الثالثة","السنة الخامسة"],a:0,e:"غزوة بدر كانت في رمضان من السنة الثانية للهجرة.",s:"الرحيق المختوم، وسيرة ابن هشام"},
+ {q:"كم عدد أركان الإسلام؟",o:["أربعة","خمسة","ستة"],a:1,e:"بني الإسلام على خمس: الشهادتان والصلاة والزكاة والحج وصوم رمضان.",s:"رواه البخاري 8 ومسلم 16"},
+ {q:"من أول مؤذن في الإسلام؟",o:["زيد بن حارثة","بلال بن رباح","عمار بن ياسر"],a:1,e:"بلال بن رباح رضي الله عنه أول مؤذن في الإسلام.",s:"سير أعلام النبلاء للذهبي"},
+ {q:"ما السورة التي لا تبدأ بالبسملة؟",o:["سورة الأنفال","سورة التوبة","سورة يونس"],a:1,e:"سورة التوبة لا تبدأ ببسم الله الرحمن الرحيم.",s:"المصحف الشريف، سورة التوبة"},
+ {q:"كم لبث أهل الكهف في كهفهم؟",o:["100 سنة","309 سنين","500 سنة"],a:1,e:"قال تعالى: ولبثوا في كهفهم ثلاث مائة سنين وازدادوا تسعا.",s:"سورة الكهف الآية 25"},
+ {q:"من النبي الذي ابتلعه الحوت؟",o:["سيدنا يوسف","سيدنا يونس","سيدنا أيوب"],a:1,e:"سيدنا يونس عليه السلام، ودعا في بطن الحوت: لا إله إلا أنت سبحانك إني كنت من الظالمين.",s:"سورة الأنبياء الآية 87"},
+ {q:"أين نزل الوحي على النبي صلى الله عليه وسلم أول مرة؟",o:["غار ثور","غار حراء","جبل عرفات"],a:1,e:"نزل الوحي أول مرة في غار حراء بمكة المكرمة.",s:"رواه البخاري 3 ومسلم 160"},
+ {q:"كم عدد سور القرآن الكريم؟",o:["110 سور","114 سورة","120 سورة"],a:1,e:"عدد سور القرآن الكريم 114 سورة، أولها الفاتحة وآخرها الناس.",s:"المصحف الشريف"},
+ {q:"كم كان عمر النبي صلى الله عليه وسلم حين بعث؟",o:["33 سنة","40 سنة","45 سنة"],a:1,e:"بعث النبي صلى الله عليه وسلم وهو ابن أربعين سنة.",s:"رواه البخاري 3851 ومسلم 2351"},
+ {q:"في عهد من جمع القرآن في مصحف واحد ونسخ للأمصار؟",o:["أبو بكر الصديق","عمر بن الخطاب","عثمان بن عفان"],a:2,e:"جمع عثمان بن عفان رضي الله عنه الناس على مصحف واحد ونسخه للأمصار.",s:"رواه البخاري 4987"},
+ {q:"ما أطول آية في القرآن الكريم؟",o:["آية الكرسي","آية الدين","آية المواريث"],a:1,e:"آية الدين في سورة البقرة هي أطول آية في القرآن.",s:"سورة البقرة الآية 282"},
+ {q:"كم عدد أولي العزم من الرسل؟",o:["ثلاثة","خمسة","سبعة"],a:1,e:"أولو العزم خمسة: نوح وإبراهيم وموسى وعيسى ومحمد عليهم الصلاة والسلام.",s:"سورة الأحزاب الآية 7 وسورة الشورى الآية 13"},
+ {q:"ما السورة التي ذكرت فيها البسملة مرتين؟",o:["سورة النمل","سورة هود","سورة مريم"],a:0,e:"البسملة في أول سورة النمل، ومرة أخرى في كتاب سليمان عليه السلام إلى بلقيس.",s:"سورة النمل الآية 30"},
+ {q:"من أول شهيدة في الإسلام؟",o:["سمية أم عمار","خديجة بنت خويلد","فاطمة بنت الخطاب"],a:0,e:"سمية أم عمار بن ياسر رضي الله عنها أول شهيدة في الإسلام.",s:"سير أعلام النبلاء للذهبي، والإصابة لابن حجر"}
+];
+const dayOfYear=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0).getTime())/86400000);
+const wird=WIRD[dayOfYear%WIRD.length];
+const dua=DUA[dayOfYear%DUA.length];
+const quiz=QUIZ[dayOfYear%QUIZ.length];
+$('wirdTeaser').textContent='ورد النهاردة: '+wird.q+'، و'+wird.d;
+$('goWird').onclick=()=>document.querySelector('[data-page="wird"]').click();
+(function(){
+  const key='mishkat-wird-'+new Date().toISOString().slice(0,10);
+  let done=[];try{done=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){done=[]}
+  const items=[['القراءة',wird.q],['الذكر',wird.d],['الدعاء','ادع بدعاء النهاردة اللي تحت، وادع لحد بتحبه بظهر الغيب']];
+  const list=$('wirdList');list.innerHTML='';
+  function paintState(){
+    const n=done.filter(Boolean).length;
+    $('wirdState').textContent=n===3?'خلصت ورد النهاردة، ربنا يتقبل منك.':'خلصت '+n+' من 3 في ورد النهاردة، كمل على مهلك.';
+  }
+  items.forEach((it,i)=>{
+    const box=document.createElement('label');box.className='wird-item'+(done[i]?' done':'');
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!done[i];
+    const tx=document.createElement('span');tx.className='wird-text';tx.textContent=it[0]+': '+it[1];
+    cb.onchange=()=>{done[i]=cb.checked;localStorage.setItem(key,JSON.stringify(done));box.classList.toggle('done',cb.checked);paintState()};
+    box.appendChild(cb);box.appendChild(tx);list.appendChild(box);
+  });
+  $('wirdSrc').textContent='المصدر: '+wird.s;
+  paintState();
+})();
+$('duaText').textContent=dua.t;
+$('duaSrc').textContent='المصدر: '+dua.s;
+$('copyDua').onclick=async()=>{
+  const txt=dua.t+'\nالمشكاة – الأستاذ ناجي البسيوني';
+  try{
+    if(navigator.share){await navigator.share({title:'دعاء كل يوم من المشكاة',text:txt});$('duaState').textContent=''}
+    else{await navigator.clipboard.writeText(txt);$('duaState').textContent='الدعاء اتنسخ، الصقه وابعه لحد بتحبه.'}
+  }catch(e){$('duaState').textContent='انسخ الدعاء بنفسك وابعه لحد بتحبه.'}
+};
+(function(){
+  const key='mishkat-quiz-'+new Date().toISOString().slice(0,10);
+  $('quizQ').textContent=quiz.q;
+  const box=$('quizOpts');box.innerHTML='';
+  const saved=localStorage.getItem(key);
+  function showResult(picked){
+    [...box.children].forEach((b,i)=>{
+      b.disabled=true;
+      if(i===quiz.a)b.classList.add('right');
+      else if(i===picked)b.classList.add('wrong');
+    });
+    $('quizState').textContent=(picked===quiz.a?'إجابة صح، أحسنت. ':'الإجابة الصح هي: '+quiz.o[quiz.a]+'. ')+quiz.e;
+    $('quizSrc').textContent='المصدر: '+quiz.s;
+  }
+  quiz.o.forEach((opt,i)=>{
+    const b=document.createElement('button');b.className='soft quiz-opt';b.textContent=opt;
+    b.onclick=()=>{localStorage.setItem(key,String(i));showResult(i)};
+    box.appendChild(b);
+  });
+  if(saved!==null&&saved!=='')showResult(+saved);
+})();
+
 /* مشاركة التطبيق */
 const APP_URL='https://nagistudio22-design.github.io/mishkat-calendar/';
 $('shareApp').onclick=async()=>{
@@ -815,7 +963,7 @@ function checkAlerts(now){
     const diff=Math.floor((t-now)/1000);
     /* نافذة 90 ثانية عشان التنبيه ما يفوتش لو المتصفح أخّر المؤقت ثانية */
     if(before&&diff<=before*60&&diff>before*60-90&&!fired.has(day+'-'+k+'-before')){fired.add(day+'-'+k+'-before');
-      notify('صلاة '+ar+' قربت','باقي '+before+' دقيقة على صلاة '+ar);playAdhan()}
+      notify('صلاة '+ar+' قربت','باقي '+before+' دقيقة على صلاة '+ar+'، استعد للوضوء والصلاة')}
     if(diff<=0&&diff>-90&&!fired.has(day+'-'+k+'-at')){fired.add(day+'-'+k+'-at');
       if($('alertAt').checked)notify('حان وقت صلاة '+ar,'دخل وقت صلاة '+ar+' دلوقتي. المشكاة – الأستاذ ناجي البسيوني');
       if($('adhanAt').checked)playAdhan()}
