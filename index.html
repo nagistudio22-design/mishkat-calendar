@@ -1103,7 +1103,7 @@ function tick(){
     if(t>nowMs){next={k,ar,t,time:todayTimes[k]};break}}
   if(!next){
     const fajr=(tomorrowTimes&&tomorrowTimes.Fajr)||todayTimes.Fajr;
-    next={k:'Fajr',ar:'الفجر بكرة إن شاء الله',t:zonedTimestamp(addDaysYMD(p,1),fajr,tz),time:fajr};
+    next={k:'Fajr',ar:'الفجر',t:zonedTimestamp(addDaysYMD(p,1),fajr,tz),time:fajr};
   }
   $('nextName').textContent=next.ar+' '+fmt12(next.time);
   const text=remainingText(next.t,nowMs);
