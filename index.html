@@ -425,17 +425,30 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
       <label><input type="checkbox" id="showTafsir"> أظهر التفسير الميسر</label>
     </div>
     <div class="row" style="margin-top:10px">
-      <label>حفظ بتكرار الآية من آية <input type="number" id="memFrom" min="1" value="1" style="width:70px"></label>
-      <label>لآية <input type="number" id="memTo" min="1" value="1" style="width:70px"></label>
+      <label>حفظ بتكرار الآية من آية <input type="number" id="memFrom" min="1" max="7" value="1" style="width:70px"> <span class="note" id="memFromCount">من 1 لغاية 7</span></label>
+      <label>لآية <input type="number" id="memTo" min="1" max="7" value="1" style="width:70px"> <span class="note" id="memToCount">من 1 لغاية 7</span></label>
       <label>التكرار
         <select id="memRepeat">
+          <option value="1">مرة واحدة</option>
+          <option value="2">مرتين</option>
+          <option value="3">3 مرات</option>
+          <option value="4">4 مرات</option>
+          <option value="5">5 مرات</option>
+          <option value="6">6 مرات</option>
+          <option value="7">7 مرات</option>
+          <option value="8">8 مرات</option>
+          <option value="9">9 مرات</option>
           <option value="10" selected>10 مرات</option>
+          <option value="11">11 مرة</option>
+          <option value="12">12 مرة</option>
+          <option value="13">13 مرة</option>
+          <option value="14">14 مرة</option>
           <option value="15">15 مرة</option>
         </select>
       </label>
       <button class="gold" id="playMemorize">احفظ بالتكرار</button>
     </div>
-    <p class="note">اختار السورة والقارئ ورقم الآية وعدد التكرار، ودوس احفظ بالتكرار. التكرار بيشتغل بصوت القارئ اللي اخترته، وبيحتاج نت أول مرة.</p>
+    <p class="note">اختار السورة والقارئ ورقم الآية وعدد التكرار من مرة واحدة ل15 مرة، ودوس احفظ بالتكرار. التكرار بيشتغل بصوت القارئ اللي اخترته، وبيحتاج نت أول مرة.</p>
     <p class="note" id="quranState"></p>
     <div id="ayahs"></div>
     <p class="src">المصدر: شبكة الإسلام Islamic Network وAlQuran Cloud، النص بالرسم العثماني من غير أي تغيير، والتفسير: التفسير الميسر. التلاوة بتتبث من مصدرها للاستخدام الشخصي والتعليمي المجاني، وحقوق التسجيل لأصحابها. تلاوة الشيخ أحمد محمد عامر وتوقيتات آياتها من mp3quran.net، وهو بيقول إن أي حد يقدر ينسخ ويستخدم مواده.</p>
@@ -1361,6 +1374,20 @@ const RECITERS={
 };
 /* عدد آيات كل سورة بالترتيب، لحساب رقم الآية العام في ملفات التلاوة آية آية */
 const AYAH_COUNTS=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+function updateMemAyahCount(){
+  const n=parseInt($('surahSel').value,10);
+  const count=(n>=1&&n<=114)?AYAH_COUNTS[n-1]:7;
+  $('memFromCount').textContent='من 1 لغاية '+count;
+  $('memToCount').textContent='من 1 لغاية '+count;
+  $('memFrom').max=count;
+  $('memTo').max=count;
+  ['memFrom','memTo'].forEach(id=>{
+    const v=parseInt($(id).value,10);
+    if(v>count)$(id).value=count;
+    else if(v<1)$(id).value=1;
+  });
+}
+$('surahSel').onchange=updateMemAyahCount;
 const surahAudio=new Audio();
 surahAudio.preload='auto';
 let recitation={urls:[],index:0,token:0,reciter:null,surah:0,repeatTotal:1,repeatDone:0,segments:null,segIndex:0,memFrom:0};
@@ -1393,6 +1420,7 @@ async function loadSurahList(){
       o.textContent=su.number+' – '+su.name+' ('+su.numberOfAyahs+' آية)';$('surahSel').appendChild(o)});
     $('surahSel').value=saved;
     if(!$('surahSel').value)$('surahSel').value='1';
+    updateMemAyahCount();
   }catch(e){
     /* فهرس احتياطي برقم السورة عشان التلاوة تفضل قابلة للتشغيل لو فهرس الأسماء ما وصلش */
     $('surahSel').innerHTML='';
@@ -1400,6 +1428,7 @@ async function loadSurahList(){
       o.textContent='سورة '+(i+1)+' ('+count+' آية)';$('surahSel').appendChild(o)});
     $('surahSel').value=saved;
     if(!$('surahSel').value)$('surahSel').value='1';
+    updateMemAyahCount();
     $('quranState').textContent='مش قادر أجيب أسماء السور دلوقتي، اختار برقم السورة واتأكد من النت للتلاوة.';
   }
 }
@@ -1582,7 +1611,7 @@ $('playMemorize').onclick=async()=>{
   playRecitationAt(0,token);
 };
 $('memRepeat').value=localStorage.getItem('mishkat-mem-repeat')||'10';
-if($('memRepeat').value!=='10'&&$('memRepeat').value!=='15')$('memRepeat').value='10';
+if(!/^(?:[1-9]|1[0-5])$/.test($('memRepeat').value))$('memRepeat').value='10';
 $('stopSurah').onclick=()=>stopRecitation('أوقفت التلاوة.');
 /* الختمة */
 function paintKhatma(){
