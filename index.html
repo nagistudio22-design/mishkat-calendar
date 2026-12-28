@@ -1001,6 +1001,15 @@ let todayTimes=null,tomorrowTimes=null,todayTimesKey='',todayRefreshBusy=false,t
 const fired=new Set();
 function hijri(d,tz){try{const o={day:'numeric',month:'long',year:'numeric'};if(tz)o.timeZone=tz;return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',o).format(d)}catch(e){return ''}}
 function hijriDay(d){try{return new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',{day:'numeric'}).format(d)}catch(e){return ''}}
+function hijriMonthParts(d){try{const p=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{month:'long',year:'numeric'}).formatToParts(d);return{month:(p.find(x=>x.type==='month')||{}).value||'',year:(p.find(x=>x.type==='year')||{}).value||''}}catch(e){return{month:'',year:''}}}
+function hijriMonthsOfGregorianMonth(y,mo){
+  const first=hijriMonthParts(new Date(y,mo,1));
+  const last=hijriMonthParts(new Date(y,mo+1,0));
+  if(!first.month)return'';
+  if(first.month===last.month&&first.year===last.year)return first.month+' '+first.year+' هـ';
+  if(first.year===last.year)return first.month+' / '+last.month+' '+last.year+' هـ';
+  return first.month+' '+first.year+' هـ / '+last.month+' '+last.year+' هـ';
+}
 function fmt12(hhmm){let[h,m]=hhmm.split(':').map(Number);const s=h<12?'ص':'م';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+s}
 function dateKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 async function fetchTimesParts(p){
@@ -1234,7 +1243,9 @@ function checkAlerts(nowMs,p){
 /* التقويم */
 function renderCal(){
   const y=viewDate.getFullYear(),mo=viewDate.getMonth();
-  $('monthTitle').textContent=new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(viewDate);
+  const gregTitle=new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(viewDate);
+  const hijriTitle=hijriMonthsOfGregorianMonth(y,mo);
+  $('monthTitle').innerHTML=gregTitle+(hijriTitle?'<br><span style="font-size:.72em;color:var(--gold,#b8860b)">'+hijriTitle+'</span>':'');
   const cal=$('cal');cal.innerHTML='';
   ['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'].forEach(d=>{
     const e=document.createElement('div');e.className='dow';e.textContent=d;cal.appendChild(e)});
