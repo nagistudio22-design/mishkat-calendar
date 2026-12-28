@@ -182,6 +182,9 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
 .quiz-opt{display:block;width:100%;text-align:right;margin:10px 0;font-size:20px}
 .quiz-opt.right{background:linear-gradient(180deg,#2e9e5b,#1e7a43);color:#fff}
 .quiz-opt.wrong{background:linear-gradient(180deg,#b03a2e,#8c2b21);color:#fff}
+.placeRow{align-items:flex-end}
+.placeRow label{flex:1 1 220px;font-weight:700;color:var(--teal)}
+.placeRow select{width:100%;margin-top:6px}
 @media(max-width:480px){.grid{grid-template-columns:repeat(2,1fr)}header h1{font-size:28px}.verse{font-size:24px}}
 </style>
 </head>
@@ -270,12 +273,14 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
 <!-- الصلاة -->
 <section class="page" id="page-prayer">
   <div class="card">
-    <div class="row"><h2>مواقيت الصلاة</h2>
+    <div class="row"><h2>مواقيت الصلاة</h2></div>
+    <div class="row placeRow" style="margin-bottom:12px">
+      <label>الدولة <select id="country"></select></label>
       <label>المدينة <select id="city"></select></label>
     </div>
     <div id="prayerLine"></div>
     <div class="grid" id="prayers"></div>
-    <p class="note">محسوبة بطريقة الهيئة المصرية العامة للمساحة وبتتجدد إلكترونيًا كل يوم. قد تختلف دقيقة عن بعض النتائج حسب تقريب الحساب ومكانك داخل المدينة.</p>
+    <p class="note" id="methodNote"></p>
     <div class="row"><button id="refresh">حدّث المواقيت</button><button class="gold" id="testAdhan">اسمع الأذان</button></div>
   </div>
   <div class="card">
@@ -588,7 +593,11 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
 <footer>المشكاة – الأستاذ ناجي البسيوني<br>نور يومي.. وكلمة طيبة.. وأثر لا ينقطع</footer>
 <audio id="adhanAudio" src="adhan-minshawi.mp3" preload="metadata"></audio>
 <script>
-const CITIES=[
+/* دول العالم ومدنها لمواقيت الصلاة: مصر الأول والقاهرة هي الافتراضية.
+   كل دولة بطريقة الحساب المناسبة لها، وكل مدينة بتوقيتها المحلي،
+   عشان اللي يوصله التطبيق بره مصر يلاقي مواقيت بلده ومدينته. */
+const COUNTRIES=[
+{name:"مصر",method:5,methodName:"الهيئة المصرية العامة للمساحة",tz:"Africa/Cairo",cities:[
  ["القاهرة",30.0444,31.2357],["المنصورة",31.0409,31.3785],["الجيزة",30.0131,31.2089],
  ["الإسكندرية",31.2001,29.9187],["طنطا",30.7865,31.0004],["الزقازيق",30.5877,31.5020],
  ["بنها",30.4667,31.1833],["شبين الكوم",30.5549,31.0106],["دمياط",31.4175,31.8144],
@@ -597,7 +606,88 @@ const CITIES=[
  ["أسيوط",27.1783,31.1859],["سوهاج",26.5570,31.6948],["قنا",26.1642,32.7267],
  ["الأقصر",25.6872,32.6396],["أسوان",24.0889,32.8998],["الغردقة",27.2579,33.8116],
  ["شرم الشيخ",27.9158,34.3299],["العريش",31.1325,33.7984],["مرسى مطروح",31.3543,27.2373],
- ["كفر الشيخ",31.1107,30.9388],["دمنهور",31.0341,30.4682]
+ ["كفر الشيخ",31.1107,30.9388],["دمنهور",31.0341,30.4682]]},
+{name:"السعودية",method:4,methodName:"أم القرى، مكة المكرمة",tz:"Asia/Riyadh",cities:[["مكة المكرمة",21.4225,39.8262],["المدينة المنورة",24.4672,39.6111],["الرياض",24.7136,46.6753],["جدة",21.4858,39.1925],["الدمام",26.4207,50.0888],["تبوك",28.3838,36.5550]]},
+{name:"الإمارات",method:16,methodName:"طريقة دبي في الإمارات",tz:"Asia/Dubai",cities:[["دبي",25.2048,55.2708],["أبوظبي",24.4539,54.3773],["الشارقة",25.3463,55.4209],["العين",24.2075,55.7447]]},
+{name:"الكويت",method:9,methodName:"طريقة الكويت",tz:"Asia/Kuwait",cities:[["مدينة الكويت",29.3759,47.9774],["حولي",29.3327,48.0280],["الفروانية",29.2775,47.9585]]},
+{name:"قطر",method:10,methodName:"طريقة قطر",tz:"Asia/Qatar",cities:[["الدوحة",25.2854,51.5310],["الريان",25.2919,51.4244],["الوكرة",25.1715,51.6034]]},
+{name:"البحرين",method:8,methodName:"طريقة منطقة الخليج",tz:"Asia/Bahrain",cities:[["المنامة",26.2285,50.5860],["المحرق",26.2572,50.6119],["الرفاع",26.1299,50.5550]]},
+{name:"عمان",method:8,methodName:"طريقة منطقة الخليج",tz:"Asia/Muscat",cities:[["مسقط",23.5880,58.3829],["صلالة",17.0197,54.0897],["صحار",24.3461,56.7075],["نزوى",22.9333,57.5333]]},
+{name:"اليمن",method:4,methodName:"أم القرى، مكة المكرمة",tz:"Asia/Aden",cities:[["صنعاء",15.3694,44.1910],["عدن",12.7855,45.0187],["تعز",13.5795,44.0209],["الحديدة",14.7979,42.9545]]},
+{name:"الأردن",method:23,methodName:"وزارة الأوقاف والشؤون والمقدسات الإسلامية في الأردن",tz:"Asia/Amman",cities:[["عمان",31.9454,35.9284],["إربد",32.5556,35.8500],["الزرقاء",32.0728,36.0880],["العقبة",29.5267,35.0078]]},
+{name:"فلسطين",method:5,methodName:"الهيئة المصرية العامة للمساحة",tz:"Asia/Hebron",cities:[["القدس",31.7683,35.2137],["غزة",31.5017,34.4668],["رام الله",31.9038,35.2034],["نابلس",32.2211,35.2544],["الخليل",31.5326,35.0998]]},
+{name:"لبنان",method:5,methodName:"الهيئة المصرية العامة للمساحة",tz:"Asia/Beirut",cities:[["بيروت",33.8938,35.5018],["طرابلس",34.4367,35.8497],["صيدا",33.5575,35.3729]]},
+{name:"سوريا",method:5,methodName:"الهيئة المصرية العامة للمساحة",tz:"Asia/Damascus",cities:[["دمشق",33.5138,36.2765],["حلب",36.2021,37.1343],["حمص",34.7324,36.7137],["اللاذقية",35.5317,35.7901]]},
+{name:"العراق",method:5,methodName:"الهيئة المصرية العامة للمساحة",tz:"Asia/Baghdad",cities:[["بغداد",33.3152,44.3661],["البصرة",30.5085,47.7804],["الموصل",36.3350,43.1189],["أربيل",36.1901,44.0094],["النجف",32.0259,44.3463]]},
+{name:"ليبيا",method:5,methodName:"الهيئة المصرية العامة للمساحة",tz:"Africa/Tripoli",cities:[["طرابلس",32.8966,13.1938],["بنغازي",32.1167,20.0667],["مصراتة",32.3754,15.0925],["سبها",27.0377,14.4283]]},
+{name:"السودان",method:5,methodName:"الهيئة المصرية العامة للمساحة",tz:"Africa/Khartoum",cities:[["الخرطوم",15.5007,32.5599],["أم درمان",15.6445,32.4777],["بورتسودان",19.6158,37.2164],["الأبيض",13.1840,30.2167]]},
+{name:"تونس",method:18,methodName:"طريقة تونس",tz:"Africa/Tunis",cities:[["تونس",36.8065,10.1815],["صفاقس",34.7406,10.7603],["سوسة",35.8256,10.6084],["قابس",33.8815,10.0982]]},
+{name:"الجزائر",method:19,methodName:"طريقة الجزائر",tz:"Africa/Algiers",cities:[["الجزائر",36.7538,3.0588],["وهران",35.6969,-0.6331],["قسنطينة",36.3650,6.6147],["عنابة",36.9000,7.7667]]},
+{name:"المغرب",method:21,methodName:"طريقة المغرب",tz:"Africa/Casablanca",cities:[["الرباط",34.0209,-6.8416],["الدار البيضاء",33.5731,-7.5898],["مراكش",31.6295,-7.9811],["فاس",34.0181,-5.0078],["طنجة",35.7595,-5.8340],["أكادير",30.4278,-9.5981]]},
+{name:"موريتانيا",method:3,methodName:"رابطة العالم الإسلامي",tz:"Africa/Nouakchott",cities:[["نواكشوط",18.0858,-15.9785],["نواذيبو",20.9425,-17.0348]]},
+{name:"الصومال",method:3,methodName:"رابطة العالم الإسلامي",tz:"Africa/Mogadishu",cities:[["مقديشو",2.0469,45.3182],["هرجيسا",9.5624,44.0770],["بوصاصو",11.2842,49.1816]]},
+{name:"جيبوتي",method:3,methodName:"رابطة العالم الإسلامي",tz:"Africa/Djibouti",cities:[["جيبوتي",11.5721,43.1456]]},
+{name:"جزر القمر",method:3,methodName:"رابطة العالم الإسلامي",tz:"Indian/Comoro",cities:[["موروني",-11.7172,43.2473]]},
+{name:"تركيا",method:13,methodName:"رئاسة الشؤون الدينية في تركيا",tz:"Europe/Istanbul",cities:[["إسطنبول",41.0082,28.9784],["أنقرة",39.9334,32.8597],["إزمير",38.4237,27.1428],["أنطاليا",36.8841,30.7056],["بورصة",40.1885,29.0610]]},
+{name:"إيران",method:7,methodName:"معهد الجيوفيزياء بجامعة طهران",tz:"Asia/Tehran",cities:[["طهران",35.6892,51.3890],["مشهد",36.2605,59.6168],["أصفهان",32.6546,51.6680],["شيراز",29.5918,52.5837]]},
+{name:"باكستان",method:1,methodName:"جامعة العلوم الإسلامية في كراتشي",tz:"Asia/Karachi",cities:[["إسلام آباد",33.7294,73.0931],["كراتشي",24.8608,67.0011],["لاهور",31.5204,74.3587],["بيشاور",34.0151,71.5249]]},
+{name:"الهند",method:1,methodName:"جامعة العلوم الإسلامية في كراتشي",tz:"Asia/Kolkata",cities:[["نيودلهي",28.6139,77.2090],["مومباي",19.0760,72.8777],["حيدر آباد",17.3850,78.4867],["بنغالور",12.9716,77.5946],["تشيناي",13.0827,80.2707],["كولكاتا",22.5726,88.3639]]},
+{name:"بنغلاديش",method:1,methodName:"جامعة العلوم الإسلامية في كراتشي",tz:"Asia/Dhaka",cities:[["دكا",23.8103,90.4125],["شيتاغونغ",22.3569,91.7832],["سيلهيت",24.9045,91.8611]]},
+{name:"أفغانستان",method:1,methodName:"جامعة العلوم الإسلامية في كراتشي",tz:"Asia/Kabul",cities:[["كابول",34.5553,69.2075],["هرات",34.3529,62.2040],["قندهار",31.6289,65.7372]]},
+{name:"ماليزيا",method:17,methodName:"إدارة التنمية الإسلامية في ماليزيا",tz:"Asia/Kuala_Lumpur",cities:[["كوالالمبور",3.1390,101.6869],["جورج تاون",5.4141,100.3288],["جوهور بهرو",1.4927,103.7414],["كوتا كينابالو",5.9804,116.0735,"Asia/Kuching"]]},
+{name:"إندونيسيا",method:20,methodName:"وزارة الشؤون الدينية في إندونيسيا",tz:"Asia/Jakarta",cities:[["جاكرتا",-6.2088,106.8456],["سورابايا",-7.2575,112.7521],["ميدان",3.5952,98.6722],["ماكاسار",-5.1477,119.4327,"Asia/Makassar"],["دنباسار",-8.6705,115.2126,"Asia/Makassar"]]},
+{name:"سنغافورة",method:11,methodName:"مجلس الشؤون الإسلامية في سنغافورة",tz:"Asia/Singapore",cities:[["سنغافورة",1.3521,103.8198]]},
+{name:"بروناي",method:11,methodName:"مجلس الشؤون الإسلامية في سنغافورة",tz:"Asia/Brunei",cities:[["بندر سري بكاوان",4.9031,114.9398]]},
+{name:"تايلاند",method:3,methodName:"رابطة العالم الإسلامي",tz:"Asia/Bangkok",cities:[["بانكوك",13.7563,100.5018],["شيانغ ماي",18.7883,98.9853],["بوكيت",7.8804,98.3923]]},
+{name:"الفلبين",method:3,methodName:"رابطة العالم الإسلامي",tz:"Asia/Manila",cities:[["مانيلا",14.5995,120.9842],["سيبو",10.3157,123.8854],["دافاو",7.1907,125.4553]]},
+{name:"اليابان",method:3,methodName:"رابطة العالم الإسلامي",tz:"Asia/Tokyo",cities:[["طوكيو",35.6762,139.6503],["أوساكا",34.6937,135.5023],["ناغويا",35.1815,136.9066]]},
+{name:"الصين",method:3,methodName:"رابطة العالم الإسلامي",tz:"Asia/Shanghai",cities:[["بكين",39.9042,116.4074],["شنغهاي",31.2304,121.4737],["غوانزو",23.1291,113.2644],["شنتشن",22.5431,114.0579],["أورومتشي",43.8256,87.6168,"Asia/Urumqi"]]},
+{name:"كوريا الجنوبية",method:3,methodName:"رابطة العالم الإسلامي",tz:"Asia/Seoul",cities:[["سول",37.5665,126.9780],["بوسان",35.1796,129.0756]]},
+{name:"روسيا",method:14,methodName:"الإدارة الدينية لمسلمي روسيا",tz:"Europe/Moscow",cities:[["موسكو",55.7558,37.6173],["سانت بطرسبرغ",59.9311,30.3609],["قازان",55.7887,49.1221],["أوفا",54.7388,55.9721,"Asia/Yekaterinburg"],["يكاترينبورغ",56.8389,60.6454,"Asia/Yekaterinburg"],["نوفوسيبيرسك",55.0084,82.9357,"Asia/Novosibirsk"]]},
+{name:"بريطانيا",method:15,methodName:"لجنة رؤية الهلال العالمية",tz:"Europe/London",cities:[["لندن",51.5074,-0.1278],["برمنغهام",52.4862,-1.8904],["مانشستر",53.4808,-2.2426],["ليدز",53.8008,-1.5491],["غلاسكو",55.8642,-4.2518],["كارديف",51.4816,-3.1791]]},
+{name:"أيرلندا",method:15,methodName:"لجنة رؤية الهلال العالمية",tz:"Europe/Dublin",cities:[["دبلن",53.3498,-6.2603],["كورك",51.8985,-8.4756]]},
+{name:"فرنسا",method:12,methodName:"اتحاد المنظمات الإسلامية في فرنسا",tz:"Europe/Paris",cities:[["باريس",48.8566,2.3522],["مارسيليا",43.2965,5.3698],["ليون",45.7640,4.8357],["ليل",50.6292,3.0573],["تولوز",43.6047,1.4442]]},
+{name:"ألمانيا",method:13,methodName:"رئاسة الشؤون الدينية في تركيا",tz:"Europe/Berlin",cities:[["برلين",52.5200,13.4050],["هامبورغ",53.5511,9.9937],["ميونخ",48.1351,11.5820],["كولونيا",50.9375,6.9603],["فرانكفورت",50.1109,8.6821]]},
+{name:"هولندا",method:3,methodName:"رابطة العالم الإسلامي",tz:"Europe/Amsterdam",cities:[["أمستردام",52.3676,4.9041],["روتردام",51.9244,4.4777],["لاهاي",52.0705,4.3007],["أوترخت",52.0907,5.1214]]},
+{name:"بلجيكا",method:3,methodName:"رابطة العالم الإسلامي",tz:"Europe/Brussels",cities:[["بروكسل",50.8503,4.3517],["أنتويرب",51.2194,4.4025],["غنت",51.0543,3.7174]]},
+{name:"إسبانيا",method:3,methodName:"رابطة العالم الإسلامي",tz:"Europe/Madrid",cities:[["مدريد",40.4168,-3.7038],["برشلونة",41.3874,2.1686],["فالنسيا",39.4699,-0.3763],["إشبيلية",37.3891,-5.9845],["مالقة",36.7213,-4.4214]]},
+{name:"إيطاليا",method:3,methodName:"رابطة العالم الإسلامي",tz:"Europe/Rome",cities:[["روما",41.9028,12.4964],["ميلانو",45.4642,9.1900],["نابولي",40.8518,14.2681],["تورينو",45.0703,7.6869]]},
+{name:"البرتغال",method:22,methodName:"الجماعة الإسلامية في لشبونة",tz:"Europe/Lisbon",cities:[["لشبونة",38.7223,-9.1393],["بورتو",41.1579,-8.6291]]},
+{name:"السويد",method:13,methodName:"رئاسة الشؤون الدينية في تركيا",tz:"Europe/Stockholm",cities:[["ستوكهولم",59.3293,18.0686],["غوتنبرغ",57.7089,11.9746],["مالمو",55.6050,13.0038]]},
+{name:"النرويج",method:3,methodName:"رابطة العالم الإسلامي",tz:"Europe/Oslo",cities:[["أوسلو",59.9139,10.7522],["بيرغن",60.3913,5.3221]]},
+{name:"الدنمارك",method:3,methodName:"رابطة العالم الإسلامي",tz:"Europe/Copenhagen",cities:[["كوبنهاغن",55.6761,12.5683],["آرهوس",56.1629,10.2039]]},
+{name:"النمسا",method:3,methodName:"رابطة العالم الإسلامي",tz:"Europe/Vienna",cities:[["فيينا",48.2082,16.3738],["غراتس",47.0707,15.4395],["لينتس",48.3064,14.2858]]},
+{name:"سويسرا",method:3,methodName:"رابطة العالم الإسلامي",tz:"Europe/Zurich",cities:[["زيورخ",47.3769,8.5417],["جنيف",46.2044,6.1432],["برن",46.9480,7.4474]]},
+{name:"اليونان",method:3,methodName:"رابطة العالم الإسلامي",tz:"Europe/Athens",cities:[["أثينا",37.9838,23.7275],["سالونيك",40.6401,22.9444]]},
+{name:"قبرص",method:3,methodName:"رابطة العالم الإسلامي",tz:"Asia/Nicosia",cities:[["نيقوسيا",35.1856,33.3823],["ليماسول",34.7071,33.0226]]},
+{name:"البوسنة والهرسك",method:3,methodName:"رابطة العالم الإسلامي",tz:"Europe/Sarajevo",cities:[["سراييفو",43.8563,18.4131],["بانيا لوكا",44.7722,17.1910]]},
+{name:"ألبانيا",method:13,methodName:"رئاسة الشؤون الدينية في تركيا",tz:"Europe/Tirane",cities:[["تيرانا",41.3275,19.8187],["دوريس",41.3231,19.4414]]},
+{name:"كوسوفو",method:13,methodName:"رئاسة الشؤون الدينية في تركيا",tz:"Europe/Belgrade",cities:[["بريشتينا",42.6629,21.1655],["بريزرن",42.2139,20.7397]]},
+{name:"مقدونيا الشمالية",method:3,methodName:"رابطة العالم الإسلامي",tz:"Europe/Skopje",cities:[["سكوبيه",41.9981,21.4254],["تيتوفو",42.0106,20.9714]]},
+{name:"بلغاريا",method:3,methodName:"رابطة العالم الإسلامي",tz:"Europe/Sofia",cities:[["صوفيا",42.6977,23.3219],["بلوفديف",42.1354,24.7453]]},
+{name:"رومانيا",method:3,methodName:"رابطة العالم الإسلامي",tz:"Europe/Bucharest",cities:[["بوخارست",44.4268,26.1025],["كلوج",46.7712,23.6236]]},
+{name:"أوكرانيا",method:3,methodName:"رابطة العالم الإسلامي",tz:"Europe/Kyiv",cities:[["كييف",50.4501,30.5234],["لفيف",49.8397,24.0297],["أوديسا",46.4825,30.7233]]},
+{name:"بولندا",method:3,methodName:"رابطة العالم الإسلامي",tz:"Europe/Warsaw",cities:[["وارسو",52.2297,21.0122],["كراكوف",50.0647,19.9450],["غدانسك",54.3520,18.6466]]},
+{name:"التشيك",method:3,methodName:"رابطة العالم الإسلامي",tz:"Europe/Prague",cities:[["براغ",50.0755,14.4378],["برنو",49.1951,16.6068]]},
+{name:"أمريكا",method:2,methodName:"الجمعية الإسلامية لأمريكا الشمالية",tz:"America/New_York",cities:[["نيويورك",40.7128,-74.0060],["واشنطن",38.9072,-77.0369],["ميامي",25.7617,-80.1918],["أتلانتا",33.7490,-84.3880],["ديترويت",42.3314,-83.0458],["شيكاغو",41.8781,-87.6298,"America/Chicago"],["هيوستن",29.7604,-95.3698,"America/Chicago"],["دالاس",32.7767,-96.7970,"America/Chicago"],["دنفر",39.7392,-104.9903,"America/Denver"],["فينيكس",33.4484,-112.0740,"America/Phoenix"],["لوس أنجلوس",34.0522,-118.2437,"America/Los_Angeles"],["سان فرانسيسكو",37.7749,-122.4194,"America/Los_Angeles"],["سياتل",47.6062,-122.3321,"America/Los_Angeles"],["أنكوراج",61.2181,-149.9003,"America/Anchorage"],["هونولولو",21.3099,-157.8581,"Pacific/Honolulu"]]},
+{name:"كندا",method:2,methodName:"الجمعية الإسلامية لأمريكا الشمالية",tz:"America/Toronto",cities:[["تورونتو",43.6532,-79.3832],["مونتريال",45.5019,-73.5674],["أوتاوا",45.4215,-75.6972],["فانكوفر",49.2827,-123.1207,"America/Vancouver"],["كالغاري",51.0447,-114.0719,"America/Edmonton"],["إدمونتون",53.5461,-113.4938,"America/Edmonton"],["وينيبيغ",49.8951,-97.1384,"America/Winnipeg"],["هاليفاكس",44.6488,-63.5752,"America/Halifax"]]},
+{name:"المكسيك",method:2,methodName:"الجمعية الإسلامية لأمريكا الشمالية",tz:"America/Mexico_City",cities:[["مكسيكو",19.4326,-99.1332],["غوادالاخارا",20.6597,-103.3496],["مونتيري",25.6866,-100.3161,"America/Monterrey"],["تيخوانا",32.5149,-117.0382,"America/Tijuana"]]},
+{name:"البرازيل",method:3,methodName:"رابطة العالم الإسلامي",tz:"America/Sao_Paulo",cities:[["ساو باولو",-23.5505,-46.6333],["ريو دي جانيرو",-22.9068,-43.1729],["برازيليا",-15.8267,-47.9218],["ماناوس",-3.1190,-60.0217,"America/Manaus"]]},
+{name:"الأرجنتين",method:3,methodName:"رابطة العالم الإسلامي",tz:"America/Argentina/Buenos_Aires",cities:[["بوينس آيرس",-34.6037,-58.3816],["قرطبة",-31.4201,-64.1888,"America/Argentina/Cordoba"]]},
+{name:"تشيلي",method:3,methodName:"رابطة العالم الإسلامي",tz:"America/Santiago",cities:[["سانتياغو",-33.4489,-70.6693],["فالبارايسو",-33.0472,-71.6127]]},
+{name:"نيجيريا",method:3,methodName:"رابطة العالم الإسلامي",tz:"Africa/Lagos",cities:[["لاغوس",6.5244,3.3792],["أبوجا",9.0765,7.3986],["كانو",12.0022,8.5920]]},
+{name:"كينيا",method:3,methodName:"رابطة العالم الإسلامي",tz:"Africa/Nairobi",cities:[["نيروبي",-1.2921,36.8219],["مومباسا",-4.0505,39.6672]]},
+{name:"إثيوبيا",method:3,methodName:"رابطة العالم الإسلامي",tz:"Africa/Addis_Ababa",cities:[["أديس أبابا",8.9806,38.7578],["دير داوا",9.6009,41.8501]]},
+{name:"تنزانيا",method:3,methodName:"رابطة العالم الإسلامي",tz:"Africa/Dar_es_Salaam",cities:[["دار السلام",-6.7924,39.2083],["زنجبار",-6.1659,39.2026],["أروشا",-3.3869,36.6830]]},
+{name:"غانا",method:3,methodName:"رابطة العالم الإسلامي",tz:"Africa/Accra",cities:[["أكرا",5.6037,-0.1870],["كوماسي",6.6885,-1.6244]]},
+{name:"السنغال",method:3,methodName:"رابطة العالم الإسلامي",tz:"Africa/Dakar",cities:[["داكار",14.7167,-17.4677],["تييس",14.7910,-16.9359]]},
+{name:"مالي",method:3,methodName:"رابطة العالم الإسلامي",tz:"Africa/Bamako",cities:[["باماكو",12.6392,-8.0029],["تمبكتو",16.7666,-3.0026]]},
+{name:"النيجر",method:3,methodName:"رابطة العالم الإسلامي",tz:"Africa/Niamey",cities:[["نيامي",13.5116,2.1254],["زندر",13.8069,8.9884]]},
+{name:"تشاد",method:3,methodName:"رابطة العالم الإسلامي",tz:"Africa/Ndjamena",cities:[["نجامينا",12.1348,15.0557],["أبشي",13.8292,20.8324]]},
+{name:"الكاميرون",method:3,methodName:"رابطة العالم الإسلامي",tz:"Africa/Douala",cities:[["ياوندي",3.8480,11.5021],["دوالا",4.0511,9.7679]]},
+{name:"جنوب أفريقيا",method:3,methodName:"رابطة العالم الإسلامي",tz:"Africa/Johannesburg",cities:[["جوهانسبرغ",-26.2041,28.0473],["كيب تاون",-33.9249,18.4241],["ديربان",-29.8587,31.0218],["بريتوريا",-25.7479,28.2293]]},
+{name:"أستراليا",method:3,methodName:"رابطة العالم الإسلامي",tz:"Australia/Sydney",cities:[["سيدني",-33.8688,151.2093],["كانبرا",-35.2809,149.1300],["ملبورن",-37.8136,144.9631,"Australia/Melbourne"],["بريزبن",-27.4698,153.0251,"Australia/Brisbane"],["أديلايد",-34.9285,138.6007,"Australia/Adelaide"],["بيرث",-31.9505,115.8605,"Australia/Perth"]]},
+{name:"نيوزيلندا",method:3,methodName:"رابطة العالم الإسلامي",tz:"Pacific/Auckland",cities:[["أوكلاند",-36.8485,174.7633],["ويلينغتون",-41.2865,174.7762],["كرايستشيرش",-43.5321,172.6362]]}
 ];
 const PRAYERS=[["Fajr","الفجر"],["Sunrise","الشروق"],["Dhuhr","الظهر"],["Asr","العصر"],["Maghrib","المغرب"],["Isha","العشاء"]];
 const $=id=>document.getElementById(id);
@@ -850,62 +940,141 @@ $('copyLink').onclick=async()=>{
   catch(e){$('shareState').textContent=APP_URL}
 };
 /* المواقيت */
-const citySel=$('city');
-CITIES.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c[0];citySel.appendChild(o)});
-citySel.value=localStorage.getItem('mishkat-city')||'0';
+const countrySel=$('country'),citySel=$('city');
+function currentCountry(){return COUNTRIES[Math.min(COUNTRIES.length-1,Math.max(0,+countrySel.value||0))]}
+function currentCity(){
+  const co=currentCountry();
+  const c=co.cities[Math.min(co.cities.length-1,Math.max(0,+citySel.value||0))];
+  return {name:c[0],lat:c[1],lon:c[2],tz:c[3]||co.tz,country:co.name,method:co.method,methodName:co.methodName};
+}
+function selectionKey(){return countrySel.value+'-'+citySel.value}
+function fillCities(selectedIndex){
+  const co=currentCountry();citySel.innerHTML='';
+  co.cities.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c[0];citySel.appendChild(o)});
+  const idx=+selectedIndex;
+  citySel.value=String(Number.isInteger(idx)&&idx>=0&&idx<co.cities.length?idx:0);
+}
+function updateMethodNote(){
+  const c=currentCity();
+  $('methodNote').textContent='المواقيت بتوقيت '+c.name+' في '+c.country+'، ومحسوبة بطريقة '+c.methodName+' وبتتجدد إلكترونيًا كل يوم. قد تختلف دقيقة عن بعض النتائج حسب تقريب الحساب ومكانك داخل المدينة، فراجع مسجدك المحلي لو جدوله مختلف.';
+}
+COUNTRIES.forEach((co,i)=>{const o=document.createElement('option');o.value=i;o.textContent=co.name;countrySel.appendChild(o)});
+/* القاهرة هي الافتراضية، واختيار المدينة المصري القديم بيتحفظ زي ما هو */
+const savedCountry=+localStorage.getItem('mishkat-country');
+countrySel.value=String(Number.isInteger(savedCountry)&&savedCountry>=0&&savedCountry<COUNTRIES.length?savedCountry:0);
+fillCities(localStorage.getItem('mishkat-city'));
+updateMethodNote();
+/* التوقيت المحلي للمدينة المختارة، عشان العد التنازلي والتنبيهات يبقوا صح بره مصر كمان */
+function partsYMD(d){return {y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate()}}
+function ymdKey(p){return p.y+'-'+p.m+'-'+p.d}
+function addDaysYMD(p,n){const d=new Date(Date.UTC(p.y,p.m-1,p.d+n));return {y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate()}}
+function tzParts(date,tz){
+  try{
+    const parts={};
+    new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(date).forEach(part=>{if(part.type!=='literal')parts[part.type]=+part.value});
+    return {y:parts.year,m:parts.month,d:parts.day,h:parts.hour%24,mi:parts.minute,s:parts.second};
+  }catch(e){
+    return {y:date.getFullYear(),m:date.getMonth()+1,d:date.getDate(),h:date.getHours(),mi:date.getMinutes(),s:date.getSeconds()};
+  }
+}
+function cityTodayParts(){const p=tzParts(new Date(),currentCity().tz);return {y:p.y,m:p.m,d:p.d}}
+function tzOffsetMs(ts,tz){const p=tzParts(new Date(ts),tz);return Date.UTC(p.y,p.m-1,p.d,p.h,p.mi,p.s)-Math.floor(ts/1000)*1000}
+function zonedTimestamp(p,hhmm,tz){
+  const hm=hhmm.split(':').map(Number);
+  const wall=Date.UTC(p.y,p.m-1,p.d,hm[0],hm[1]);
+  let ts=wall-tzOffsetMs(wall,tz);
+  ts=wall-tzOffsetMs(ts,tz);
+  return ts;
+}
+function placeLine(p){
+  const c=currentCity();
+  const d=new Date(Date.UTC(p.y,p.m-1,p.d,12));
+  return c.name+'، '+c.country+' · '+new Intl.DateTimeFormat('ar-EG',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d)+' · '+hijri(d,'UTC');
+}
 $('alertBefore').value=localStorage.getItem('mishkat-alert')||'15';
 $('adhanAt').checked=localStorage.getItem('mishkat-adhan')!=='0';
   $('alertAt').checked=localStorage.getItem('mishkat-alert-at')!=='0';
-let viewDate=new Date();viewDate.setDate(1);
-let selected=new Date();selected.setHours(0,0,0,0);
-let todayTimes=null;const fired=new Set();
-function hijri(d){try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){return ''}}
+const startParts=cityTodayParts();
+let viewDate=new Date(startParts.y,startParts.m-1,1);
+let selected=new Date(startParts.y,startParts.m-1,startParts.d);
+let todayTimes=null,tomorrowTimes=null,todayTimesKey='',todayRefreshBusy=false,todayRefreshAttemptKey='',todayRefreshAttemptAt=0;
+const fired=new Set();
+function hijri(d,tz){try{const o={day:'numeric',month:'long',year:'numeric'};if(tz)o.timeZone=tz;return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',o).format(d)}catch(e){return ''}}
 function hijriDay(d){try{return new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',{day:'numeric'}).format(d)}catch(e){return ''}}
 function fmt12(hhmm){let[h,m]=hhmm.split(':').map(Number);const s=h<12?'ص':'م';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+s}
 function dateKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-async function fetchTimes(d){
-  const c=CITIES[+citySel.value];
-  const key='mishkat-times-'+c[0]+'-'+dateKey(d);
+async function fetchTimesParts(p){
+  const c=currentCity();
+  /* مفتاح مصر القديم زي ما هو عشان مواقيت القاهرة المحفوظة ما تضيعش */
+  const key=c.country==='مصر'
+    ?'mishkat-times-'+c.name+'-'+ymdKey(p)
+    :'mishkat-times-'+c.country+'-'+c.name+'-'+c.method+'-'+ymdKey(p);
   const cached=localStorage.getItem(key);
   if(cached){try{return JSON.parse(cached)}catch(e){}}
-  const ts=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()/1000);
-  const url='https://api.aladhan.com/v1/timings/'+ts+'?latitude='+c[1]+'&longitude='+c[2]+'&method=5';
+  const dateStr=String(p.d).padStart(2,'0')+'-'+String(p.m).padStart(2,'0')+'-'+p.y;
+  const url='https://api.aladhan.com/v1/timings/'+dateStr+'?latitude='+c.lat+'&longitude='+c.lon+'&method='+c.method+'&timezonestring='+encodeURIComponent(c.tz);
   const res=await fetch(url);const json=await res.json();
-  const t=json.data.timings;const out={};
+  const t=json&&json.data&&json.data.timings;
+  if(!t)throw new Error('no timings');
+  const out={};
   PRAYERS.forEach(([k])=>out[k]=t[k].slice(0,5));
-  localStorage.setItem(key,JSON.stringify(out));
+  try{localStorage.setItem(key,JSON.stringify(out))}catch(e){}
   return out;
 }
+function fetchTimes(d){return fetchTimesParts(partsYMD(d))}
+async function refreshTodayTimes(force){
+  const sel=selectionKey(),p=cityTodayParts(),key=sel+'-'+ymdKey(p);
+  if(todayRefreshBusy)return;
+  if(!force&&todayRefreshAttemptKey===key&&Date.now()-todayRefreshAttemptAt<60000)return;
+  todayRefreshBusy=true;todayRefreshAttemptKey=key;todayRefreshAttemptAt=Date.now();
+  try{
+    const pair=await Promise.all([fetchTimesParts(p),fetchTimesParts(addDaysYMD(p,1))]);
+    if(sel!==selectionKey())return;
+    todayTimes=pair[0];tomorrowTimes=pair[1];todayTimesKey=key;
+    $('todayLine').textContent=placeLine(p);
+    renderPrayersInto($('prayersHome'),todayTimes,p);
+    tick();syncAlertSchedule();
+  }catch(e){
+    if(sel===selectionKey())$('todayLine').textContent='مش قادر أجيب المواقيت دلوقتي، اتأكد من النت ودوس حدّث المواقيت.';
+  }finally{todayRefreshBusy=false}
+}
 function renderPrayersInto(box,times,when){
-  box.innerHTML='';const now=new Date();let nextKey=null;
-  if(dateKey(when)===dateKey(now)){
-    for(const[k]of PRAYERS){if(k==='Sunrise')continue;const[h,m]=times[k].split(':').map(Number);
-      const t=new Date(now);t.setHours(h,m,0,0);if(t>now){nextKey=k;break}}
+  box.innerHTML='';
+  const p=when instanceof Date?partsYMD(when):when;
+  const tz=currentCity().tz;let nextKey=null;
+  if(ymdKey(p)===ymdKey(cityTodayParts())){
+    for(const[k]of PRAYERS){if(k==='Sunrise')continue;
+      if(zonedTimestamp(p,times[k],tz)>Date.now()){nextKey=k;break}}
   }
   PRAYERS.forEach(([k,ar])=>{
     const div=document.createElement('div');div.className='prayer'+(k===nextKey?' next':'');
-    div.dataset.prayer=k;
+    div.dataset.prayer=k;div.dataset.datekey=ymdKey(p);
     div.innerHTML='<div class="n">'+ar+'</div><div class="t">'+fmt12(times[k])+'</div><div class="remaining"></div>';
     box.appendChild(div);
   });
 }
 async function showDay(d){
-  const c=CITIES[+citySel.value];
-  const line=c[0]+' · '+new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d)+' · '+hijri(d);
-  $('todayLine').textContent=line;$('prayerLine').textContent=line;
+  const sel=selectionKey(),p=partsYMD(d),line=placeLine(p);
+  updateMethodNote();
+  $('prayerLine').textContent=line;
+  if(ymdKey(p)===ymdKey(cityTodayParts()))$('todayLine').textContent=line;
   try{
-    const times=await fetchTimes(d);
-    if(dateKey(d)===dateKey(new Date())){todayTimes=times;renderPrayersInto($('prayersHome'),times,d);syncAlertSchedule()}
-    renderPrayersInto($('prayers'),times,d);
+    const times=await fetchTimesParts(p);
+    if(sel!==selectionKey()||ymdKey(partsYMD(selected))!==ymdKey(p))return;
+    renderPrayersInto($('prayers'),times,p);
     $('selectedLine').textContent='مواقيت '+new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long'}).format(d);
-  }catch(e){$('todayLine').textContent='مش قادر أجيب المواقيت دلوقتي، اتأكد من النت ودوس حدّث المواقيت.'}
+    if(ymdKey(p)===ymdKey(cityTodayParts()))refreshTodayTimes();
+  }catch(e){
+    if(sel===selectionKey())$('todayLine').textContent='مش قادر أجيب المواقيت دلوقتي، اتأكد من النت ودوس حدّث المواقيت.';
+  }
 }
 function ramadanCountdown(){
   try{
-    const fmt=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});
-    const parts={};fmt.formatToParts(new Date()).forEach(p=>parts[p.type]=+p.value);
+    const fmt=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{timeZone:'UTC',day:'numeric',month:'numeric',year:'numeric'});
+    const cp=cityTodayParts();
+    const parts={};fmt.formatToParts(new Date(Date.UTC(cp.y,cp.m-1,cp.d,12))).forEach(p=>parts[p.type]=+p.value);
     if(parts.month===9){$('ramadanLine').textContent='رمضان مبارك، تقبل الله منا ومنكم.';return}
-    let d=new Date();let days=0;
+    let d=new Date(Date.UTC(cp.y,cp.m-1,cp.d,12));let days=0;
     while(days<400){d=new Date(d.getTime()+86400000);days++;
       const p={};fmt.formatToParts(d).forEach(x=>p[x.type]=+x.value);
       if(p.month===9&&p.day===1)break}
@@ -913,33 +1082,34 @@ function ramadanCountdown(){
   }catch(e){}
 }
 function remainingText(t,now){
-  const s=Math.max(0,Math.floor((t-now)/1000));
+  const s=Math.max(0,Math.floor(((t instanceof Date?t.getTime():t)-(now instanceof Date?now.getTime():now))/1000));
   const hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;
   return 'باقي '+(hh?hh+' ساعة و':'')+mm+' دقيقة و'+ss+' ثانية';
 }
 function paintNextPrayer(key,text){
   document.querySelectorAll('.prayer[data-prayer]').forEach(el=>{
-    const isNext=el.dataset.prayer===key;
+    const isNext=el.dataset.prayer===key&&el.dataset.datekey===ymdKey(cityTodayParts());
     el.classList.toggle('next',isNext);
     const r=el.querySelector('.remaining');
     if(r)r.textContent=isNext?text:'';
   });
 }
 function tick(){
-  if(!todayTimes)return;
-  const now=new Date();let next=null;
-  for(const[k,ar]of PRAYERS){if(k==='Sunrise')continue;const[h,m]=todayTimes[k].split(':').map(Number);
-    const t=new Date(now);t.setHours(h,m,0,0);if(t>now){next={k,ar,t};break}}
+  const p=cityTodayParts();
+  if(!todayTimes||todayTimesKey!==selectionKey()+'-'+ymdKey(p)){refreshTodayTimes();if(!todayTimes)return}
+  const nowMs=Date.now(),tz=currentCity().tz;let next=null;
+  for(const[k,ar]of PRAYERS){if(k==='Sunrise')continue;
+    const t=zonedTimestamp(p,todayTimes[k],tz);
+    if(t>nowMs){next={k,ar,t,time:todayTimes[k]};break}}
   if(!next){
-    const[h,m]=todayTimes.Fajr.split(':').map(Number);
-    const t=new Date(now);t.setDate(t.getDate()+1);t.setHours(h,m,0,0);
-    next={k:'Fajr',ar:'الفجر بكرة إن شاء الله',t};
+    const fajr=(tomorrowTimes&&tomorrowTimes.Fajr)||todayTimes.Fajr;
+    next={k:'Fajr',ar:'الفجر بكرة إن شاء الله',t:zonedTimestamp(addDaysYMD(p,1),fajr,tz),time:fajr};
   }
-  $('nextName').textContent=next.ar+' '+fmt12(todayTimes[next.k]);
-  const text=remainingText(next.t,now);
+  $('nextName').textContent=next.ar+' '+fmt12(next.time);
+  const text=remainingText(next.t,nowMs);
   $('countdown').textContent=text;
   paintNextPrayer(next.k,text);
-  checkAlerts(now);
+  checkAlerts(nowMs,p);
 }
 function notify(title,body,tag,data){
   if(navigator.vibrate)try{navigator.vibrate([300,150,300])}catch(e){}
@@ -976,15 +1146,19 @@ function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open('mi
 async function idbSet(key,val){try{const db=await idbOpen();await new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(val,key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close()}catch(e){}}
 async function buildAlertEvents(){
   const events=[];const now=Date.now();const before=+$('alertBefore').value;
+  const sel=selectionKey(),tz=currentCity().tz,base=cityTodayParts();
   for(let add=0;add<=1;add++){
-    const d=new Date();d.setDate(d.getDate()+add);d.setHours(0,0,0,0);
+    const p=addDaysYMD(base,add);
     let times=null;
-    try{times=add===0&&todayTimes?todayTimes:await fetchTimes(d)}catch(e){continue}
-    if(!times)continue;
+    try{
+      times=add===0&&todayTimes&&todayTimesKey===sel+'-'+ymdKey(p)?todayTimes
+        :add===1&&tomorrowTimes&&todayTimesKey===sel+'-'+ymdKey(base)?tomorrowTimes
+        :await fetchTimesParts(p);
+    }catch(e){continue}
+    if(!times||sel!==selectionKey())continue;
     PRAYERS.forEach(([k,ar])=>{if(k==='Sunrise'||!times[k])return;
-      const[h,m]=times[k].split(':').map(Number);
-      const t=new Date(d);t.setHours(h,m,0,0);
-      if(t.getTime()>now-90000)events.push({key:dateKey(d)+'-'+k,prayer:k,ar:ar,at:t.getTime(),beforeAt:before?t.getTime()-before*60000:0,before:before});
+      const at=zonedTimestamp(p,times[k],tz);
+      if(at>now-90000)events.push({key:sel+'-'+ymdKey(p)+'-'+k,prayer:k,ar:ar,at:at,beforeAt:before?at-before*60000:0,before:before});
     });
   }
   return events.sort((a,b)=>a.at-b.at);
@@ -992,9 +1166,12 @@ async function buildAlertEvents(){
 let alertSyncBusy=false;
 async function syncAlertSchedule(){
   if(alertSyncBusy)return;alertSyncBusy=true;
+  const sel=selectionKey();
   try{
     const events=await buildAlertEvents();
-    const schedule={updated:Date.now(),city:CITIES[+citySel.value][0],alertBefore:+$('alertBefore').value,adhanAt:$('adhanAt').checked,alertAt:$('alertAt').checked,voice:$('adhanVoice').value,triggers:triggersSupported(),events:events};
+    if(sel!==selectionKey()){alertSyncBusy=false;return syncAlertSchedule()}
+    const place=currentCity();
+    const schedule={updated:Date.now(),city:place.name+'، '+place.country,country:place.country,timezone:place.tz,alertBefore:+$('alertBefore').value,adhanAt:$('adhanAt').checked,alertAt:$('alertAt').checked,voice:$('adhanVoice').value,triggers:triggersSupported(),events:events};
     await idbSet('schedule',schedule);
     if(!('serviceWorker' in navigator))return;
     const reg=await navigator.serviceWorker.ready;
@@ -1038,20 +1215,19 @@ document.addEventListener('pointerdown',()=>{if(audioPrimed)return;audioPrimed=t
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')syncAlertSchedule()});
 window.addEventListener('pagehide',()=>{syncAlertSchedule()});
 
-function checkAlerts(now){
+function checkAlerts(nowMs,p){
   if(!todayTimes)return;
   const before=+$('alertBefore').value;
-  const day=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate();
+  const day=selectionKey()+'-'+ymdKey(p),tz=currentCity().tz;
   PRAYERS.forEach(([k,ar])=>{if(k==='Sunrise')return;
     if(!todayTimes[k])return;
-    const[h,m]=todayTimes[k].split(':').map(Number);
-    const t=new Date(now);t.setHours(h,m,0,0);
-    const diff=Math.floor((t-now)/1000);
+    const t=zonedTimestamp(p,todayTimes[k],tz);
+    const diff=Math.floor((t-nowMs)/1000);
     /* نافذة 90 ثانية عشان التنبيه ما يفوتش لو المتصفح أخّر المؤقت ثانية */
     if(before&&diff<=before*60&&diff>before*60-90&&!fired.has(day+'-'+k+'-before')){fired.add(day+'-'+k+'-before');
-      notify('صلاة '+ar+' قربت','باقي '+before+' دقيقة على صلاة '+ar+'، استعد للوضوء والصلاة','mishkat-sched-'+day+'-'+k+'-before',{url:'./?adhan='+k+'&at='+t.getTime()})}
+      notify('صلاة '+ar+' قربت','باقي '+before+' دقيقة على صلاة '+ar+'، استعد للوضوء والصلاة','mishkat-sched-'+day+'-'+k+'-before',{url:'./?adhan='+k+'&at='+t})}
     if(diff<=0&&diff>-90&&!fired.has(day+'-'+k+'-at')){fired.add(day+'-'+k+'-at');
-      if($('alertAt').checked)notify('حان وقت صلاة '+ar,'دخل وقت صلاة '+ar+' دلوقتي. المشكاة – الأستاذ ناجي البسيوني','mishkat-sched-'+day+'-'+k+'-at',{url:'./?adhan='+k+'&at='+t.getTime()});
+      if($('alertAt').checked)notify('حان وقت صلاة '+ar,'دخل وقت صلاة '+ar+' دلوقتي. المشكاة – الأستاذ ناجي البسيوني','mishkat-sched-'+day+'-'+k+'-at',{url:'./?adhan='+k+'&at='+t});
       if($('adhanAt').checked)playAdhan()}
   });
 }
@@ -1063,27 +1239,39 @@ function renderCal(){
   ['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'].forEach(d=>{
     const e=document.createElement('div');e.className='dow';e.textContent=d;cal.appendChild(e)});
   const first=new Date(y,mo,1);const start=(first.getDay()+1)%7;
-  const days=new Date(y,mo+1,0).getDate();const today=new Date();
+  const days=new Date(y,mo+1,0).getDate();const todayP=cityTodayParts();
   for(let i=0;i<start;i++){const e=document.createElement('div');e.className='day empty';cal.appendChild(e)}
   for(let d=1;d<=days;d++){
     const date=new Date(y,mo,d);const e=document.createElement('div');e.className='day';
-    if(dateKey(date)===dateKey(today))e.classList.add('today');
+    if(y===todayP.y&&mo+1===todayP.m&&d===todayP.d)e.classList.add('today');
     if(dateKey(date)===dateKey(selected))e.classList.add('selected');
     e.innerHTML='<div class="g">'+d+'</div><div class="h">'+hijriDay(date)+'</div>';
     e.onclick=()=>{selected=date;renderCal();showDay(date)};
     cal.appendChild(e);
   }
 }
-citySel.onchange=()=>{localStorage.setItem('mishkat-city',citySel.value);fired.clear();setTimeout(syncAlertSchedule,1500);showDay(selected);fetchTimes(new Date()).then(t=>{todayTimes=t;renderPrayersInto($('prayersHome'),t,new Date())})};
+function onPlaceChange(){
+  localStorage.setItem('mishkat-country',countrySel.value);
+  localStorage.setItem('mishkat-city',citySel.value);
+  fired.clear();todayTimes=null;tomorrowTimes=null;todayTimesKey='';
+  updateMethodNote();
+  const p=cityTodayParts();
+  selected=new Date(p.y,p.m-1,p.d);viewDate=new Date(p.y,p.m-1,1);
+  renderCal();showDay(selected);refreshTodayTimes(true);ramadanCountdown();
+  try{adhkarMode=tzParts(new Date(),currentCity().tz).h<12?'morning':'evening';renderAdhkar()}catch(e){}
+  setTimeout(syncAlertSchedule,1500);
+}
+countrySel.onchange=()=>{fillCities(0);onPlaceChange()};
+citySel.onchange=onPlaceChange;
 $('alertBefore').onchange=e=>{localStorage.setItem('mishkat-alert',e.target.value);syncAlertSchedule()};
 $('adhanAt').onchange=e=>{localStorage.setItem('mishkat-adhan',e.target.checked?'1':'0');syncAlertSchedule()};
 $('alertAt').onchange=e=>{localStorage.setItem('mishkat-alert-at',e.target.checked?'1':'0');syncAlertSchedule()};
-$('refresh').onclick=()=>{Object.keys(localStorage).filter(k=>k.startsWith('mishkat-times-')).forEach(k=>localStorage.removeItem(k));showDay(selected)};
+$('refresh').onclick=()=>{Object.keys(localStorage).filter(k=>k.startsWith('mishkat-times-')).forEach(k=>localStorage.removeItem(k));todayTimes=null;tomorrowTimes=null;todayTimesKey='';showDay(selected);refreshTodayTimes(true)};
 $('testAdhan').onclick=()=>{const a=$('adhanAudio');if(a.paused){playAdhan();$('testAdhan').textContent='أوقف الأذان'}else{a.pause();$('testAdhan').textContent='اسمع الأذان'}};
 $('adhanAudio').onended=()=>$('testAdhan').textContent='اسمع الأذان';
 $('prevMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCal()};
 $('nextMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCal()};
-$('goToday').onclick=()=>{selected=new Date();selected.setHours(0,0,0,0);viewDate=new Date();viewDate.setDate(1);renderCal();showDay(selected)};
+$('goToday').onclick=()=>{const p=cityTodayParts();selected=new Date(p.y,p.m-1,p.d);viewDate=new Date(p.y,p.m-1,1);renderCal();showDay(selected)};
 $('enableNotify').onclick=async()=>{
   if(!('Notification' in window)){$('notifyState').textContent=alertSupportText();return}
   const p=await Notification.requestPermission();
@@ -1092,7 +1280,7 @@ $('enableNotify').onclick=async()=>{
 };
 if('Notification' in window&&Notification.permission==='granted')$('notifyState').textContent=alertSupportText();
 /* الأذكار */
-let adhkarMode=new Date().getHours()<12?'morning':'evening';
+let adhkarMode=tzParts(new Date(),currentCity().tz).h<12?'morning':'evening';
 function renderAdhkar(){
   $('tabMorning').className=adhkarMode==='morning'?'gold':'soft';
   $('tabEvening').className=adhkarMode==='evening'?'gold':'soft';
@@ -1260,7 +1448,7 @@ $('downloadCard').onclick=async()=>{
 };
 /* بدء */
 renderCal();showDay(selected);ramadanCountdown();
-fetchTimes(new Date()).then(t=>{todayTimes=t;renderPrayersInto($('prayersHome'),t,new Date());tick()}).catch(()=>{});
+refreshTodayTimes(true);
 setInterval(tick,1000);
 
 /* ===== باقي أقسام المشكاة ===== */
@@ -1702,7 +1890,7 @@ $('khatmaPage').oninput=paintKhatma;$('khatmaDays').oninput=paintKhatma;paintKha
 /* رمضان */
 function paintRamadan(){
   $('ramadanBig').textContent=$('ramadanLine').textContent||'باقي على رمضان بنحسبه لك في الرئيسية.';
-  if(todayTimes)renderPrayersInto($('imsakia'),todayTimes,new Date());
+  if(todayTimes)renderPrayersInto($('imsakia'),todayTimes,cityTodayParts());
 }
 setInterval(paintRamadan,3000);paintRamadan();
 /* الزكاة */
