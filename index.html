@@ -303,7 +303,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
       </label>
     </div>
     <p class="src">المنشاوي هو الصوت الافتراضي، واختيارك بيتحفظ على موبايلك. مصدر التسجيلين: مجموعة «Adhans» المجانية على Internet Archive، وهي مدرجة كمان في مجموعة Kiwifu/adhan-mp3 المجانية لتطبيقات الصلاة الإسلامية.</p>
-    <p class="note"><strong>ملحوظة مهمة:</strong> التنبيه والأذان بيشتغلوا والتطبيق مفتوح على موبايلك والصوت مش على الصامت. لو قفلت التطبيق مش هيوصلك تنبيه.</p>
+    <p class="note"><strong>ملحوظة مهمة بصراحة:</strong> هنحاول نوصلّك التنبيه والتطبيق مقفول على قد ما متصفح موبايلك يسمح: لو المتصفح بيدعم التنبيهات المجدولة أو المزامنة في الخلفية، تنبيه قبل الأذان وتنبيه مع الأذان بالظبط ممكن يوصلوك والتطبيق مقفول، بشرط تثبيت التطبيق على الشاشة الرئيسية والسماح بالتنبيهات. لكن الأذان الكامل بصوت المؤذن ما يقدرش يشتغل لوحده والتطبيق مقفول، لأن المتصفحات بتمنع تشغيل الصوت في الخلفية؛ التنبيه هيوصلك بصوت الموبايل واهتزازه، ودوس عليه هيفتح التطبيق ويسمّعك الأذان. ولو متصفحك مش بيدعم ده، خصوصًا على آيفون، التنبيه والأذان بيشتغلوا والتطبيق مفتوح والصوت مش على الصامت. الحل المضمون مية في المية للأذان والتطبيق مقفول هو تطبيق رسمي من متجر التطبيقات.</p>
     <button id="enableNotify">فعّل التنبيهات</button>
     <span class="note" id="notifyState"></span>
   </div>
@@ -895,7 +895,7 @@ async function showDay(d){
   $('todayLine').textContent=line;$('prayerLine').textContent=line;
   try{
     const times=await fetchTimes(d);
-    if(dateKey(d)===dateKey(new Date())){todayTimes=times;renderPrayersInto($('prayersHome'),times,d)}
+    if(dateKey(d)===dateKey(new Date())){todayTimes=times;renderPrayersInto($('prayersHome'),times,d);syncAlertSchedule()}
     renderPrayersInto($('prayers'),times,d);
     $('selectedLine').textContent='مواقيت '+new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long'}).format(d);
   }catch(e){$('todayLine').textContent='مش قادر أجيب المواقيت دلوقتي، اتأكد من النت ودوس حدّث المواقيت.'}
@@ -941,10 +941,10 @@ function tick(){
   paintNextPrayer(next.k,text);
   checkAlerts(now);
 }
-function notify(title,body){
+function notify(title,body,tag,data){
   if(navigator.vibrate)try{navigator.vibrate([300,150,300])}catch(e){}
   if(!('Notification' in window)||Notification.permission!=='granted')return;
-  const opts={body:body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'mishkat-prayer',renotify:true};
+  const opts={body:body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:tag||'mishkat-prayer',renotify:true,vibrate:[300,150,300],data:data||{url:'./'}};
   if(navigator.serviceWorker&&navigator.serviceWorker.ready){
     navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,opts)).catch(()=>{try{new Notification(title,opts)}catch(e){}});
   }else{
@@ -963,8 +963,81 @@ function applyAdhanVoice(){
 }
 $('adhanVoice').value=localStorage.getItem('mishkat-adhan-voice')||'minshawi';
 applyAdhanVoice();
-$('adhanVoice').onchange=e=>{localStorage.setItem('mishkat-adhan-voice',applyAdhanVoice())};
-function playAdhan(){applyAdhanVoice();const a=$('adhanAudio');a.currentTime=0;a.play().catch(()=>{})}
+$('adhanVoice').onchange=e=>{localStorage.setItem('mishkat-adhan-voice',applyAdhanVoice());syncAlertSchedule()};
+function playAdhan(){applyAdhanVoice();const a=$('adhanAudio');a.muted=false;a.currentTime=0;a.play().catch(()=>{})}
+/* تنبيهات والتطبيق مقفول على قد ما المتصفح يسمح:
+   - تنبيهات مجدولة (Notification Triggers) لو المتصفح بيدعمها.
+   - مزامنة دورية في الخلفية (Periodic Background Sync) لو متاحة ومسموحة.
+   - حفظ جدول الصلوات الجاية في IndexedDB عشان عامل الخدمة يقدر يراجعه.
+   المتصفح ما بيسمحش بتشغيل صوت الأذان الكامل في الخلفية، فالتنبيه بيوصل
+   بصوت الموبايل، والدوس عليه بيفتح التطبيق ويشغّل الأذان. */
+const triggersSupported=()=>('Notification' in window)&&('showTrigger' in Notification.prototype)&&(typeof TimestampTrigger!=='undefined');
+function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open('mishkat-alerts',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function idbSet(key,val){try{const db=await idbOpen();await new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(val,key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close()}catch(e){}}
+async function buildAlertEvents(){
+  const events=[];const now=Date.now();const before=+$('alertBefore').value;
+  for(let add=0;add<=1;add++){
+    const d=new Date();d.setDate(d.getDate()+add);d.setHours(0,0,0,0);
+    let times=null;
+    try{times=add===0&&todayTimes?todayTimes:await fetchTimes(d)}catch(e){continue}
+    if(!times)continue;
+    PRAYERS.forEach(([k,ar])=>{if(k==='Sunrise'||!times[k])return;
+      const[h,m]=times[k].split(':').map(Number);
+      const t=new Date(d);t.setHours(h,m,0,0);
+      if(t.getTime()>now-90000)events.push({key:dateKey(d)+'-'+k,prayer:k,ar:ar,at:t.getTime(),beforeAt:before?t.getTime()-before*60000:0,before:before});
+    });
+  }
+  return events.sort((a,b)=>a.at-b.at);
+}
+let alertSyncBusy=false;
+async function syncAlertSchedule(){
+  if(alertSyncBusy)return;alertSyncBusy=true;
+  try{
+    const events=await buildAlertEvents();
+    const schedule={updated:Date.now(),city:CITIES[+citySel.value][0],alertBefore:+$('alertBefore').value,adhanAt:$('adhanAt').checked,alertAt:$('alertAt').checked,voice:$('adhanVoice').value,triggers:triggersSupported(),events:events};
+    await idbSet('schedule',schedule);
+    if(!('serviceWorker' in navigator))return;
+    const reg=await navigator.serviceWorker.ready;
+    if(reg.active)reg.active.postMessage({type:'MISHKAT_SCHEDULE',schedule:schedule});
+    /* مزامنة دورية في الخلفية لو المتصفح سمح */
+    try{
+      if('periodicSync' in reg){
+        const st=await navigator.permissions.query({name:'periodic-background-sync'});
+        if(st.state==='granted')await reg.periodicSync.register('mishkat-prayer-check',{minInterval:15*60*1000});
+      }
+    }catch(e){}
+    /* تنبيهات مجدولة توصل والتطبيق مقفول لو المتصفح بيدعمها */
+    if(triggersSupported()&&'Notification' in window&&Notification.permission==='granted'){
+      try{
+        let old=[];
+        try{old=await reg.getNotifications({includeTriggered:true})}catch(e){try{old=await reg.getNotifications()}catch(e2){}}
+        old.filter(n=>n.tag&&n.tag.startsWith('mishkat-sched-')).forEach(n=>n.close());
+        for(const ev of events){
+          const url='./?adhan='+ev.prayer+'&at='+ev.at;
+          if(ev.beforeAt&&ev.beforeAt>Date.now()){
+            await reg.showNotification('صلاة '+ev.ar+' قربت',{body:'باقي '+ev.before+' دقيقة على صلاة '+ev.ar+'، استعد للوضوء والصلاة',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'mishkat-sched-'+ev.key+'-before',vibrate:[300,150,300],data:{url:url},showTrigger:new TimestampTrigger(ev.beforeAt)});
+          }
+          if(schedule.alertAt||schedule.adhanAt){
+            await reg.showNotification('حان وقت صلاة '+ev.ar,{body:'دخل وقت صلاة '+ev.ar+' دلوقتي. دوس هنا عشان تسمع الأذان. المشكاة – الأستاذ ناجي البسيوني',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'mishkat-sched-'+ev.key+'-at',vibrate:[400,200,400,200,400],requireInteraction:true,data:{url:url},showTrigger:new TimestampTrigger(Math.max(ev.at,Date.now()+1000))});
+          }
+        }
+      }catch(e){}
+    }
+  }catch(e){}finally{alertSyncBusy=false}
+}
+function alertSupportText(){
+  if(!('Notification' in window))return 'المتصفح ده مش بيدعم التنبيهات، بس الأذان هيشتغل والتطبيق مفتوح.';
+  if(Notification.permission!=='granted')return 'التنبيهات مش مفعّلة، والأذان هيشتغل والتطبيق مفتوح.';
+  return triggersSupported()
+    ?'التنبيهات مفعّلة، ومتصفحك بيدعم التنبيهات المجدولة: التنبيه قبل الأذان ومع الأذان بالظبط ممكن يوصلك والتطبيق مقفول، ودوس على التنبيه عشان تسمع الأذان الكامل.'
+    :'التنبيهات مفعّلة. متصفحك مش بيدعم التنبيهات المجدولة، فهنحاول بالمزامنة في الخلفية لو متاحة، لكن التنبيه والأذان المضمونين والتطبيق مفتوح، خصوصًا على آيفون.';
+}
+/* تهيئة الصوت بأول لمسة عشان الأذان يشتغل من غير ما المتصفح يمنعه */
+let audioPrimed=false;
+document.addEventListener('pointerdown',()=>{if(audioPrimed)return;audioPrimed=true;const a=$('adhanAudio');if(a.paused){a.muted=true;a.play().then(()=>{if(a.muted){a.pause();a.currentTime=0;a.muted=false}}).catch(()=>{a.muted=false})}}, {once:false});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')syncAlertSchedule()});
+window.addEventListener('pagehide',()=>{syncAlertSchedule()});
+
 function checkAlerts(now){
   if(!todayTimes)return;
   const before=+$('alertBefore').value;
@@ -976,9 +1049,9 @@ function checkAlerts(now){
     const diff=Math.floor((t-now)/1000);
     /* نافذة 90 ثانية عشان التنبيه ما يفوتش لو المتصفح أخّر المؤقت ثانية */
     if(before&&diff<=before*60&&diff>before*60-90&&!fired.has(day+'-'+k+'-before')){fired.add(day+'-'+k+'-before');
-      notify('صلاة '+ar+' قربت','باقي '+before+' دقيقة على صلاة '+ar+'، استعد للوضوء والصلاة')}
+      notify('صلاة '+ar+' قربت','باقي '+before+' دقيقة على صلاة '+ar+'، استعد للوضوء والصلاة','mishkat-sched-'+day+'-'+k+'-before',{url:'./?adhan='+k+'&at='+t.getTime()})}
     if(diff<=0&&diff>-90&&!fired.has(day+'-'+k+'-at')){fired.add(day+'-'+k+'-at');
-      if($('alertAt').checked)notify('حان وقت صلاة '+ar,'دخل وقت صلاة '+ar+' دلوقتي. المشكاة – الأستاذ ناجي البسيوني');
+      if($('alertAt').checked)notify('حان وقت صلاة '+ar,'دخل وقت صلاة '+ar+' دلوقتي. المشكاة – الأستاذ ناجي البسيوني','mishkat-sched-'+day+'-'+k+'-at',{url:'./?adhan='+k+'&at='+t.getTime()});
       if($('adhanAt').checked)playAdhan()}
   });
 }
@@ -1001,10 +1074,10 @@ function renderCal(){
     cal.appendChild(e);
   }
 }
-citySel.onchange=()=>{localStorage.setItem('mishkat-city',citySel.value);fired.clear();showDay(selected);fetchTimes(new Date()).then(t=>{todayTimes=t;renderPrayersInto($('prayersHome'),t,new Date())})};
-$('alertBefore').onchange=e=>localStorage.setItem('mishkat-alert',e.target.value);
-$('adhanAt').onchange=e=>localStorage.setItem('mishkat-adhan',e.target.checked?'1':'0');
-$('alertAt').onchange=e=>localStorage.setItem('mishkat-alert-at',e.target.checked?'1':'0');
+citySel.onchange=()=>{localStorage.setItem('mishkat-city',citySel.value);fired.clear();setTimeout(syncAlertSchedule,1500);showDay(selected);fetchTimes(new Date()).then(t=>{todayTimes=t;renderPrayersInto($('prayersHome'),t,new Date())})};
+$('alertBefore').onchange=e=>{localStorage.setItem('mishkat-alert',e.target.value);syncAlertSchedule()};
+$('adhanAt').onchange=e=>{localStorage.setItem('mishkat-adhan',e.target.checked?'1':'0');syncAlertSchedule()};
+$('alertAt').onchange=e=>{localStorage.setItem('mishkat-alert-at',e.target.checked?'1':'0');syncAlertSchedule()};
 $('refresh').onclick=()=>{Object.keys(localStorage).filter(k=>k.startsWith('mishkat-times-')).forEach(k=>localStorage.removeItem(k));showDay(selected)};
 $('testAdhan').onclick=()=>{const a=$('adhanAudio');if(a.paused){playAdhan();$('testAdhan').textContent='أوقف الأذان'}else{a.pause();$('testAdhan').textContent='اسمع الأذان'}};
 $('adhanAudio').onended=()=>$('testAdhan').textContent='اسمع الأذان';
@@ -1012,10 +1085,12 @@ $('prevMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCal()
 $('nextMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCal()};
 $('goToday').onclick=()=>{selected=new Date();selected.setHours(0,0,0,0);viewDate=new Date();viewDate.setDate(1);renderCal();showDay(selected)};
 $('enableNotify').onclick=async()=>{
-  if(!('Notification' in window)){$('notifyState').textContent='المتصفح ده مش بيدعم التنبيهات، بس الأذان هيشتغل والتطبيق مفتوح.';return}
+  if(!('Notification' in window)){$('notifyState').textContent=alertSupportText();return}
   const p=await Notification.requestPermission();
-  $('notifyState').textContent=p==='granted'?'التنبيهات مفعّلة، وبتشتغل والتطبيق مفتوح.':'التنبيهات مش مفعّلة، والأذان هيشتغل والتطبيق مفتوح.';
+  if(p==='granted')await syncAlertSchedule();
+  $('notifyState').textContent=alertSupportText();
 };
+if('Notification' in window&&Notification.permission==='granted')$('notifyState').textContent=alertSupportText();
 /* الأذكار */
 let adhkarMode=new Date().getHours()<12?'morning':'evening';
 function renderAdhkar(){
@@ -1822,7 +1897,20 @@ LANGS.forEach(([lang,a,b])=>{
   $('langList').appendChild(d);
 });
 
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+/* الفتح من دوسة على تنبيه الأذان: حاول تشغّل الأذان على طول */
+(function(){
+  try{
+    const q=new URLSearchParams(location.search);
+    const at=+q.get('at');
+    if(q.get('adhan')&&at&&Math.abs(Date.now()-at)<20*60*1000){
+      const a=$('adhanAudio');applyAdhanVoice();
+      a.play().then(()=>{$('testAdhan').textContent='أوقف الأذان'}).catch(()=>{
+        $('notifyState').textContent='دخل وقت الصلاة، دوس «اسمع الأذان» عشان تسمع الأذان الكامل.';
+      });
+    }
+  }catch(e){}
+})();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>syncAlertSchedule()).catch(()=>{})}
 </script>
 </body>
 </html>
