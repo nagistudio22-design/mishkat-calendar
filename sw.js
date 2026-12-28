@@ -1,5 +1,5 @@
-const CACHE = 'mishkat-app-v6';
-const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'adhan.mp3'];
+const CACHE = 'mishkat-app-v7';
+const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'adhan.mp3', 'adhan-minshawi.mp3', 'adhan-hussary.mp3'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });

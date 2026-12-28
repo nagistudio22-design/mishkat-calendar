@@ -97,6 +97,24 @@ body.velvet .verse{color:#fff8e1}
 body.velvet #nextPrayer .name{color:#ffe9a8}
 body.velvet footer{color:#ffe9a8}
 .swatch.velvet-swatch{background:radial-gradient(circle at 32% 28%,#1a8a7d,#0d5454 55%,#052b2a)!important;box-shadow:inset 0 0 0 3px rgba(255,233,168,.65),0 2px 8px rgba(0,0,0,.35)}
+/* أزرار بارزة لفوق، ولما تتضغط تنزل لتحت */
+button,select{border-radius:999px;transition:transform .12s ease,box-shadow .12s ease,filter .12s ease;-webkit-tap-highlight-color:transparent}
+button{border:1px solid rgba(255,233,168,.45);background:linear-gradient(180deg,var(--teal2),var(--teal) 62%,#083f3e);box-shadow:inset 0 2px 2px rgba(255,255,255,.38),inset 0 -4px 6px rgba(0,0,0,.28),0 6px 0 #042625,0 13px 20px rgba(0,0,0,.30);transform:translateY(-2px);font-weight:700}
+button.gold{background:linear-gradient(180deg,#f4dc8a,#d9b73c 55%,#b18f1e);border-color:#ffe9a8;box-shadow:inset 0 2px 2px rgba(255,255,255,.75),inset 0 -4px 6px rgba(90,65,0,.30),0 6px 0 #6f570e,0 13px 20px rgba(0,0,0,.30)}
+button.soft,select{background:linear-gradient(180deg,#ffffff,#edf3f1 62%,#dfe9e5);color:var(--teal);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 2px 2px #ffffff,inset 0 -4px 6px rgba(13,84,84,.16),0 6px 0 #aebfba,0 12px 18px rgba(13,84,84,.22);transform:translateY(-2px)}
+nav.tabs button{background:linear-gradient(180deg,#ffffff,#e9f0ed);color:var(--teal);box-shadow:inset 0 2px 2px #fff,inset 0 -3px 5px rgba(13,84,84,.15),0 5px 0 #aebfba,0 10px 16px rgba(13,84,84,.20)}
+body.velvet nav.tabs button{background:linear-gradient(180deg,rgba(255,248,225,.34),rgba(255,248,225,.12));color:#ffe9a8;border-color:rgba(255,233,168,.35);box-shadow:inset 0 2px 2px rgba(255,255,255,.30),inset 0 -4px 6px rgba(0,0,0,.28),0 6px 0 #03201f,0 12px 18px rgba(0,0,0,.35)}
+body.velvet button.soft{background:linear-gradient(180deg,#fffdf4,#f3e5bd);box-shadow:inset 0 2px 2px #fff,inset 0 -4px 6px rgba(122,90,0,.20),0 6px 0 #b39b58,0 12px 18px rgba(0,0,0,.28)}
+button:hover,select:hover{filter:brightness(1.05)}
+button:active,select:active,.swatch:active{transform:translateY(4px);box-shadow:inset 0 4px 9px rgba(0,0,0,.35),inset 0 -1px 2px rgba(255,255,255,.25),0 1px 0 rgba(0,0,0,.35),0 4px 8px rgba(0,0,0,.22)}
+nav.tabs button.active{transform:translateY(3px);background:linear-gradient(180deg,#d9b73c,#b18f1e);color:#2e2400;border-color:#ffe9a8;box-shadow:inset 0 5px 10px rgba(90,65,0,.45),inset 0 -1px 2px rgba(255,255,255,.45),0 1px 0 #6f570e,0 5px 10px rgba(0,0,0,.25)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.swatch{box-shadow:inset 0 3px 4px rgba(255,255,255,.55),inset 0 -5px 7px rgba(0,0,0,.28),0 6px 0 rgba(0,0,0,.28),0 12px 18px rgba(0,0,0,.28);transform:translateY(-2px);transition:transform .12s ease,box-shadow .12s ease}
+.swatch.active{transform:translateY(3px);box-shadow:inset 0 5px 10px rgba(0,0,0,.40),0 1px 0 rgba(0,0,0,.30),0 0 0 3px var(--gold)}
+#sebhaTap{box-shadow:inset 0 8px 14px rgba(255,255,255,.35),inset 0 -14px 22px rgba(0,0,0,.35),0 10px 0 #042625,0 22px 30px rgba(0,0,0,.35);transform:translateY(-3px)}
+#sebhaTap:active{transform:translateY(6px) scale(.98);box-shadow:inset 0 12px 24px rgba(0,0,0,.45),0 2px 0 #042625,0 8px 14px rgba(0,0,0,.28)}
+.prayer{box-shadow:inset 0 3px 8px rgba(13,84,84,.16),inset 0 -2px 3px rgba(255,255,255,.85)}
+@media(prefers-reduced-motion:reduce){button,select,.swatch{transition:none}}
 @media(max-width:480px){.grid{grid-template-columns:repeat(2,1fr)}header h1{font-size:28px}.verse{font-size:24px}}
 </style>
 </head>
@@ -200,6 +218,16 @@ body.velvet footer{color:#ffe9a8}
       </label>
       <label><input type="checkbox" id="adhanAt" checked> الأذان وقت الفرض</label>
     </div>
+    <div class="row" style="margin-top:12px">
+      <label>صوت الأذان
+        <select id="adhanVoice">
+          <option value="minshawi" selected>الشيخ محمد صديق المنشاوي</option>
+          <option value="hussary">الشيخ محمود خليل الحصري</option>
+          <option value="current">الصوت الحالي</option>
+        </select>
+      </label>
+    </div>
+    <p class="src">المنشاوي هو الصوت الافتراضي، واختيارك بيتحفظ على موبايلك. مصدر التسجيلين: مجموعة «Adhans» المجانية على Internet Archive، وهي مدرجة كمان في مجموعة Kiwifu/adhan-mp3 المجانية لتطبيقات الصلاة الإسلامية.</p>
     <p class="note"><strong>ملحوظة مهمة:</strong> التنبيه والأذان بيشتغلوا والتطبيق مفتوح على موبايلك والصوت مش على الصامت. لو قفلت التطبيق مش هيوصلك تنبيه.</p>
     <button id="enableNotify">فعّل التنبيهات</button>
     <span class="note" id="notifyState"></span>
@@ -412,7 +440,7 @@ body.velvet footer{color:#ffe9a8}
 </section>
 </main>
 <footer>المشكاة – الأستاذ ناجي البسيوني<br>نور يومي.. وكلمة طيبة.. وأثر لا ينقطع</footer>
-<audio id="adhanAudio" src="adhan.mp3" preload="auto"></audio>
+<audio id="adhanAudio" src="adhan-minshawi.mp3" preload="metadata"></audio>
 <script>
 const CITIES=[
  ["القاهرة",30.0444,31.2357],["المنصورة",31.0409,31.3785],["الجيزة",30.0131,31.2089],
@@ -643,7 +671,20 @@ function notify(title,body){
     try{new Notification(title,{body,icon:'icons/icon-192.png'})}catch(e){}
   }
 }
-function playAdhan(){const a=$('adhanAudio');a.currentTime=0;a.play().catch(()=>{})}
+const ADHAN_VOICES={minshawi:'adhan-minshawi.mp3',hussary:'adhan-hussary.mp3',current:'adhan.mp3'};
+function applyAdhanVoice(){
+  const sel=$('adhanVoice');
+  const voice=ADHAN_VOICES[sel.value]?sel.value:'minshawi';
+  sel.value=voice;
+  const a=$('adhanAudio');
+  if(!a.src.endsWith(ADHAN_VOICES[voice])){a.pause();a.src=ADHAN_VOICES[voice];a.load()}
+  $('testAdhan').textContent='اسمع الأذان';
+  return voice;
+}
+$('adhanVoice').value=localStorage.getItem('mishkat-adhan-voice')||'minshawi';
+applyAdhanVoice();
+$('adhanVoice').onchange=e=>{localStorage.setItem('mishkat-adhan-voice',applyAdhanVoice())};
+function playAdhan(){applyAdhanVoice();const a=$('adhanAudio');a.currentTime=0;a.play().catch(()=>{})}
 function checkAlerts(now){
   const before=+$('alertBefore').value;
   PRAYERS.forEach(([k,ar])=>{if(k==='Sunrise')return;
