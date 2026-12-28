@@ -125,6 +125,23 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
 .prayer.next .t{color:#17302f}
 .prayer.next .remaining{display:block}
 #nextPrayer{box-shadow:inset 0 2px 3px rgba(255,255,255,.35),inset 0 -6px 10px rgba(0,0,0,.30),0 7px 0 rgba(0,0,0,.35),0 14px 22px rgba(0,0,0,.30)}
+/* بطاقات الأحاديث بارزة بشكل أجمل، بحافة وظل ولمعة وملمس مخملي */
+.hadith-card{position:relative;overflow:hidden;margin:18px 0;padding:20px 18px 16px;border:2px solid #e6c85a;border-radius:22px;color:#fff8e1;background:
+ radial-gradient(ellipse at 18% 0%,rgba(255,225,150,.42),transparent 55%),
+ radial-gradient(ellipse at 88% 12%,rgba(26,138,125,.55),transparent 60%),
+ repeating-linear-gradient(115deg,rgba(255,255,255,.055) 0 2px,transparent 2px 5px),
+ repeating-linear-gradient(25deg,rgba(0,0,0,.12) 0 1px,transparent 1px 4px),
+ linear-gradient(160deg,#0d5454,#073b3a 52%,#052b2a);
+ box-shadow:inset 0 2px 3px rgba(255,255,255,.55),inset 0 -8px 14px rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,233,168,.35),0 8px 0 #6f570e,0 20px 30px rgba(0,0,0,.38);
+ transform:translateY(-4px);transition:transform .14s ease,box-shadow .14s ease;-webkit-tap-highlight-color:transparent}
+.hadith-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 18%,rgba(255,255,255,.20) 38%,rgba(255,233,168,.10) 48%,transparent 66%),linear-gradient(180deg,rgba(255,255,255,.22),transparent 28%)}
+.hadith-card::after{content:"";position:absolute;inset:7px;border:1px solid rgba(230,200,90,.55);border-radius:16px;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.hadith-card>*{position:relative;z-index:1}
+.hadith-card .text{font-size:26px;line-height:2.05;color:#fff8e1;text-shadow:0 2px 3px rgba(0,0,0,.55)}
+.hadith-card .src{display:inline-block;margin-top:10px;padding:3px 14px;border:1px solid rgba(230,200,90,.75);border-radius:999px;background:rgba(7,59,58,.72);color:#ffe9a8;font-size:16px;font-weight:700;box-shadow:inset 0 1px 2px rgba(255,255,255,.30),0 3px 0 rgba(0,0,0,.35)}
+.hadith-card .note{margin:12px 0 2px;color:#f7ecd2;font-size:18px;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.hadith-card:active{transform:translateY(2px);box-shadow:inset 0 5px 12px rgba(0,0,0,.45),inset 0 -3px 6px rgba(255,255,255,.18),0 2px 0 #6f570e,0 8px 14px rgba(0,0,0,.30)}
+@media(prefers-reduced-motion:reduce){.hadith-card{transition:none}}
 .voiceRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 #voiceAskBtn.listening{background:linear-gradient(180deg,#f4dc8a,#d9b73c 55%,#b18f1e);color:#3a2d00;animation:voicePulse 1s ease-in-out infinite}
 @keyframes voicePulse{0%,100%{transform:translateY(-2px) scale(1)}50%{transform:translateY(-4px) scale(1.04)}}
@@ -966,7 +983,7 @@ const HADITHS=[
  {t:"الطهور شطر الإيمان، والحمد لله تملأ الميزان",s:"رواه مسلم 223، عن أبي مالك الأشعري رضي الله عنه",sh:"الوضوء والنظافة نصف الإيمان، والحمد يملأ ميزانك."}
 ];
 HADITHS.forEach(h=>{
-  const d=document.createElement('div');d.className='dhikr';
+  const d=document.createElement('div');d.className='dhikr hadith-card';
   d.innerHTML='<div class="text"></div><div class="src"></div><p class="note"></p>';
   d.children[0].textContent='قال رسول الله صلى الله عليه وسلم: «'+h.t+'»';
   d.children[1].textContent=h.s;d.children[2].textContent=h.sh;
