@@ -220,7 +220,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
   <div class="card">
     <h2>يومك في المشكاة</h2>
     <div id="todayLine">جارٍ التحميل…</div>
-    <div id="nextPrayer"><div>الصلاة الجاية</div><div class="name" id="nextName">—</div><div id="countdown"></div></div>
+    <div id="nextPrayer"><div>الصلاة القادمة</div><div class="name" id="nextName">—</div><div id="countdown"></div></div>
     <div class="grid" id="prayersHome"></div>
     <p class="note" id="ramadanLine"></p>
   </div>
@@ -317,9 +317,9 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
 <section class="page" id="page-calendar">
   <div class="card">
     <div class="cal-head">
-      <button id="prevMonth">الشهر اللي فات</button>
+      <button id="prevMonth">الشهر الماضي</button>
       <h2 id="monthTitle" style="margin:0"></h2>
-      <button id="nextMonth">الشهر الجاي</button>
+      <button id="nextMonth">الشهر القادم</button>
     </div>
     <div class="cal" id="cal"></div>
     <p class="note">الرقم الدهبي تحت كل يوم هو التاريخ الهجري بحساب أم القرى، ورؤية الهلال الرسمية ممكن تختلف بيوم في المناسبات. دوس على أي يوم عشان تشوف مواقيت صلاته في صفحة الصلاة.</p>
@@ -1103,7 +1103,7 @@ function tick(){
     if(t>nowMs){next={k,ar,t,time:todayTimes[k]};break}}
   if(!next){
     const fajr=(tomorrowTimes&&tomorrowTimes.Fajr)||todayTimes.Fajr;
-    next={k:'Fajr',ar:'الفجر',t:zonedTimestamp(addDaysYMD(p,1),fajr,tz),time:fajr};
+    next={k:'Fajr',ar:'الفجر إن شاء الله',t:zonedTimestamp(addDaysYMD(p,1),fajr,tz),time:fajr};
   }
   $('nextName').textContent=next.ar+' '+fmt12(next.time);
   const text=remainingText(next.t,nowMs);
