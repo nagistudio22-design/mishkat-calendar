@@ -15,11 +15,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700;900&family=Tajawal:wght@400;700;900&family=Almarai:wght@400;700;800&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--teal:#0d5454;--teal2:#12706c;--gold:#c9a227;--bg:#073b3a;--card:#fffdf4;--ink:#17302f;--muted:#5b7371;--soft:#e9dfc4;--font:'Cairo',Tahoma,Arial,sans-serif}
+:root{--teal:#0d5454;--teal2:#12706c;--gold:#c9a227;--bg:#073b3a;--card:#fffdf4;--ink:#17302f;--muted:#5b7371;--soft:#e9dfc4;--logo-filter:none;--font:'Cairo',Tahoma,Arial,sans-serif}
 *{box-sizing:border-box}body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);font-size:19px;line-height:1.8}
 header{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;text-align:center;padding:18px 12px 14px;border-bottom:4px solid var(--gold)}
-header img{width:74px;height:74px;object-fit:cover;border-radius:18px;border:2px solid var(--gold);background:#fff}
-header h1{margin:6px 0 0;font-size:34px}header p{margin:2px 0 0;color:#ffe9a8;font-size:18px}
+header img{width:92px;height:118px;object-fit:contain;background:transparent;border:0;border-radius:0;filter:var(--logo-filter) drop-shadow(0 7px 7px rgba(0,0,0,.45)) drop-shadow(0 1px 0 rgba(255,233,168,.65))}
+header h1{margin:2px 0 0;font-size:46px;line-height:1.35;font-family:'Amiri','Scheherazade New',serif;font-weight:700;color:#f4dc8a;text-shadow:0 1px 0 #fff3c4,0 2px 0 #d9b73c,0 3px 0 #b18f1e,0 4px 0 #8a6d00,0 6px 0 rgba(0,0,0,.35),0 10px 18px rgba(0,0,0,.55)}
+header p{display:inline-block;margin:8px 0 2px;padding:5px 24px 7px;border-radius:999px;background:linear-gradient(180deg,#f4dc8a,#d9b73c 58%,#b18f1e);border:1px solid #ffe9a8;color:#2e2400;font-size:21px;font-weight:900;box-shadow:inset 0 2px 2px rgba(255,255,255,.8),inset 0 -4px 6px rgba(90,65,0,.30),0 6px 0 #6f570e,0 13px 20px rgba(0,0,0,.35);text-shadow:0 1px 0 rgba(255,255,255,.75)}
 nav.tabs{position:sticky;top:0;z-index:20;background:var(--card);display:flex;gap:6px;overflow-x:auto;padding:10px 8px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 nav.tabs button{flex:1 0 auto;background:var(--soft);color:var(--teal);border:2px solid transparent;font-size:17px;padding:9px 12px}
 nav.tabs button.active{background:var(--teal);color:#fff;border-color:var(--gold)}
@@ -114,13 +115,27 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
 #sebhaTap{box-shadow:inset 0 8px 14px rgba(255,255,255,.35),inset 0 -14px 22px rgba(0,0,0,.35),0 10px 0 #042625,0 22px 30px rgba(0,0,0,.35);transform:translateY(-3px)}
 #sebhaTap:active{transform:translateY(6px) scale(.98);box-shadow:inset 0 12px 24px rgba(0,0,0,.45),0 2px 0 #042625,0 8px 14px rgba(0,0,0,.28)}
 .prayer{box-shadow:inset 0 3px 8px rgba(13,84,84,.16),inset 0 -2px 3px rgba(255,255,255,.85)}
+/* أزرار مواقيت الصلاة بارزة لفوق، والصلاة القادمة مظللة */
+.prayer{background:linear-gradient(180deg,#ffffff,#f3e9cd 62%,#e7d9ae);border:1px solid rgba(255,255,255,.95);border-radius:18px;box-shadow:inset 0 2px 2px #ffffff,inset 0 -5px 7px rgba(122,90,0,.20),0 7px 0 #a68d4e,0 14px 20px rgba(0,0,0,.28);transform:translateY(-3px);transition:transform .12s ease,box-shadow .12s ease}
+.prayer .n{font-size:22px}
+.prayer .t{font-weight:900}
+.prayer .remaining{display:none;margin:8px auto 2px;width:fit-content;max-width:100%;background:rgba(7,59,58,.92);color:#ffe9a8;border:1px solid #e6c85a;border-radius:999px;padding:3px 12px;font-size:16px;font-weight:900;line-height:1.6;box-shadow:inset 0 2px 2px rgba(255,255,255,.25),0 3px 0 rgba(0,0,0,.35)}
+.prayer.next{background:radial-gradient(ellipse at 50% 0%,rgba(255,238,170,.95),transparent 65%),linear-gradient(180deg,#f4dc8a,#d9b73c 58%,#b18f1e);border:2px solid #ffe9a8;outline:3px solid rgba(201,162,39,.55);outline-offset:2px;box-shadow:inset 0 2px 3px rgba(255,255,255,.85),inset 0 -6px 8px rgba(90,65,0,.35),0 8px 0 #6f570e,0 18px 26px rgba(0,0,0,.38);transform:translateY(-5px) scale(1.03)}
+.prayer.next .n{color:#3a2d00;font-size:24px}
+.prayer.next .t{color:#17302f}
+.prayer.next .remaining{display:block}
+#nextPrayer{box-shadow:inset 0 2px 3px rgba(255,255,255,.35),inset 0 -6px 10px rgba(0,0,0,.30),0 7px 0 rgba(0,0,0,.35),0 14px 22px rgba(0,0,0,.30)}
+.voiceRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+#voiceAskBtn.listening{background:linear-gradient(180deg,#f4dc8a,#d9b73c 55%,#b18f1e);color:#3a2d00;animation:voicePulse 1s ease-in-out infinite}
+@keyframes voicePulse{0%,100%{transform:translateY(-2px) scale(1)}50%{transform:translateY(-4px) scale(1.04)}}
+@media(prefers-reduced-motion:reduce){#voiceAskBtn.listening{animation:none}}
 @media(prefers-reduced-motion:reduce){button,select,.swatch{transition:none}}
 @media(max-width:480px){.grid{grid-template-columns:repeat(2,1fr)}header h1{font-size:28px}.verse{font-size:24px}}
 </style>
 </head>
 <body class="velvet">
 <header>
-  <img src="icons/icon-192.png" alt="شعار المشكاة">
+  <img src="icons/logo-transparent.png" alt="شعار المشكاة">
   <h1>المشكاة</h1>
   <p>الأستاذ ناجي البسيوني</p>
 </header>
@@ -406,8 +421,9 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
 <!-- هدية وصدقة -->
 <section class="page" id="page-gift">
   <div class="card">
-    <h2>صدقة جارية باسم حبيبك وبطاقة الجمعة</h2>
-    <label>اسم حبيبك <input type="text" id="giftName" placeholder="اكتب الاسم هنا"></label>
+    <h2>أرسل إلى أخيك في الله</h2>
+    <p class="note">صدقة جارية وبطاقة جمعة باسم أخيك في الله.</p>
+    <label>اسم أخيك في الله <input type="text" id="giftName" placeholder="اكتب الاسم هنا"></label>
     <div class="row" style="margin-top:10px">
       <button class="gold" id="drawSadaqa">بطاقة صدقة جارية</button>
       <button id="drawFriday">بطاقة جمعة باسمه</button>
@@ -424,9 +440,15 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
 <section class="page" id="page-ask">
   <div class="card">
     <h2>اسأل المشكاة</h2>
-    <p class="note">اكتب سؤالك، والإجابة من مصادر موثوقة مكتوبة. الفتوى الخاصة مكانها دار الإفتاء المصرية.</p>
+    <p class="note">اسأل بصوتك أو اكتب سؤالك، والبرنامج يرد عليك، والإجابة من مصادر موثوقة مكتوبة. الفتوى الخاصة مكانها دار الإفتاء المصرية.</p>
     <input type="text" id="askInput" placeholder="مثال: إزاي أتوضى؟ أو زكاة المال قد إيه؟">
-    <button class="gold" id="askBtn" style="margin-top:10px">اسأل</button>
+    <div class="voiceRow">
+      <button class="gold" id="voiceAskBtn">🎙 اسأل بصوتك</button>
+      <button id="askBtn">اسأل</button>
+      <button class="soft" id="speakAnswerBtn">🔊 اسمع الإجابة</button>
+      <button class="soft" id="stopSpeakBtn">أوقف الصوت</button>
+    </div>
+    <p class="note" id="voiceState"></p>
     <div id="askAnswer" style="margin-top:12px"></div>
   </div>
 </section>
@@ -534,14 +556,14 @@ const ADHKAR={
  ]
 };
 const THEMES=[
- {name:"المشكاة",teal:"#0d5454",teal2:"#12706c",gold:"#c9a227",bg:"#eef6f5",soft:"#e7f3f1",ink:"#17302f"},
- {name:"سماوي",teal:"#14507a",teal2:"#1b6ca8",gold:"#d9a441",bg:"#eaf3fa",soft:"#e2eef8",ink:"#16303f"},
- {name:"زمردي",teal:"#0b5d3b",teal2:"#12805c",gold:"#c9a227",bg:"#ecf6f0",soft:"#e0f0e7",ink:"#17302a"},
- {name:"بنفسجي",teal:"#4a2d7a",teal2:"#6842a3",gold:"#d9a441",bg:"#f2eef9",soft:"#e9e2f5",ink:"#2b2140"},
- {name:"رملي",teal:"#7a5a1e",teal2:"#9c742a",gold:"#0d5454",bg:"#faf4e8",soft:"#f3ead6",ink:"#3a2f18"},
- {name:"ليلي",teal:"#102a2a",teal2:"#1a4040",gold:"#c9a227",bg:"#12211f",soft:"#1c3330",ink:"#eef6f5"},
- {name:"أخضر زاهي",teal:"#1e7a03",teal2:"#36c805",gold:"#c9a227",bg:"#f0fbe9",soft:"#e2f7d5",ink:"#17300f"},
- {name:"مخملي فخم",teal:"#0d5454",teal2:"#12706c",gold:"#c9a227",bg:"#073b3a",soft:"#e9dfc4",ink:"#17302f",velvet:true}
+ {name:"المشكاة",teal:"#0d5454",teal2:"#12706c",gold:"#c9a227",bg:"#eef6f5",soft:"#e7f3f1",ink:"#17302f",logo:"none"},
+ {name:"سماوي",teal:"#14507a",teal2:"#1b6ca8",gold:"#d9a441",bg:"#eaf3fa",soft:"#e2eef8",ink:"#16303f",logo:"hue-rotate(28deg) saturate(1.1)"},
+ {name:"زمردي",teal:"#0b5d3b",teal2:"#12805c",gold:"#c9a227",bg:"#ecf6f0",soft:"#e0f0e7",ink:"#17302a",logo:"hue-rotate(-32deg) saturate(1.15)"},
+ {name:"بنفسجي",teal:"#4a2d7a",teal2:"#6842a3",gold:"#d9a441",bg:"#f2eef9",soft:"#e9e2f5",ink:"#2b2140",logo:"hue-rotate(88deg) saturate(1.05)"},
+ {name:"رملي",teal:"#7a5a1e",teal2:"#9c742a",gold:"#0d5454",bg:"#faf4e8",soft:"#f3ead6",ink:"#3a2f18",logo:"sepia(.55) hue-rotate(-18deg) saturate(1.25)"},
+ {name:"ليلي",teal:"#102a2a",teal2:"#1a4040",gold:"#c9a227",bg:"#12211f",soft:"#1c3330",ink:"#eef6f5",logo:"brightness(1.35) saturate(1.1)"},
+ {name:"أخضر زاهي",teal:"#1e7a03",teal2:"#36c805",gold:"#c9a227",bg:"#f0fbe9",soft:"#e2f7d5",ink:"#17300f",logo:"hue-rotate(-58deg) saturate(1.45) brightness(1.08)"},
+ {name:"مخملي فخم",teal:"#0d5454",teal2:"#12706c",gold:"#c9a227",bg:"#073b3a",soft:"#e9dfc4",ink:"#17302f",velvet:true,logo:"saturate(1.18) brightness(1.06)"}
 ];
 /* التبويبات */
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
@@ -557,6 +579,7 @@ function applyTheme(i){
   r.setProperty('--teal',t.teal);r.setProperty('--teal2',t.teal2);r.setProperty('--gold',t.gold);
   r.setProperty('--bg',t.bg);r.setProperty('--soft',t.soft);r.setProperty('--ink',t.ink);
   r.setProperty('--card',i===5?'#1a2e2b':'#ffffff');
+  r.setProperty('--logo-filter',t.logo||'none');
   document.body.classList.toggle('velvet',!!t.velvet);
   localStorage.setItem('mishkat-theme-v2',i);
   document.querySelectorAll('.swatch').forEach((s,j)=>s.classList.toggle('active',j===i));
@@ -627,7 +650,8 @@ function renderPrayersInto(box,times,when){
   }
   PRAYERS.forEach(([k,ar])=>{
     const div=document.createElement('div');div.className='prayer'+(k===nextKey?' next':'');
-    div.innerHTML='<div class="n">'+ar+'</div><div class="t">'+fmt12(times[k])+'</div>';
+    div.dataset.prayer=k;
+    div.innerHTML='<div class="n">'+ar+'</div><div class="t">'+fmt12(times[k])+'</div><div class="remaining"></div>';
     box.appendChild(div);
   });
 }
@@ -654,16 +678,33 @@ function ramadanCountdown(){
     $('ramadanLine').textContent='باقي على رمضان حوالي '+days+' يوم إن شاء الله، بحساب أم القرى.';
   }catch(e){}
 }
+function remainingText(t,now){
+  const s=Math.max(0,Math.floor((t-now)/1000));
+  const hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;
+  return 'باقي '+(hh?hh+' ساعة و':'')+mm+' دقيقة و'+ss+' ثانية';
+}
+function paintNextPrayer(key,text){
+  document.querySelectorAll('.prayer[data-prayer]').forEach(el=>{
+    const isNext=el.dataset.prayer===key;
+    el.classList.toggle('next',isNext);
+    const r=el.querySelector('.remaining');
+    if(r)r.textContent=isNext?text:'';
+  });
+}
 function tick(){
   if(!todayTimes)return;
   const now=new Date();let next=null;
   for(const[k,ar]of PRAYERS){if(k==='Sunrise')continue;const[h,m]=todayTimes[k].split(':').map(Number);
     const t=new Date(now);t.setHours(h,m,0,0);if(t>now){next={k,ar,t};break}}
-  if(!next){$('nextName').textContent='الفجر بكرة إن شاء الله';$('countdown').textContent='';return}
+  if(!next){
+    const[h,m]=todayTimes.Fajr.split(':').map(Number);
+    const t=new Date(now);t.setDate(t.getDate()+1);t.setHours(h,m,0,0);
+    next={k:'Fajr',ar:'الفجر بكرة إن شاء الله',t};
+  }
   $('nextName').textContent=next.ar+' '+fmt12(todayTimes[next.k]);
-  const s=Math.floor((next.t-now)/1000);
-  const hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;
-  $('countdown').textContent='باقي '+(hh?hh+' ساعة و':'')+mm+' دقيقة و'+ss+' ثانية';
+  const text=remainingText(next.t,now);
+  $('countdown').textContent=text;
+  paintNextPrayer(next.k,text);
   checkAlerts(now);
 }
 function notify(title,body){
@@ -785,33 +826,101 @@ function wrapText(ctx,text,x,y,maxW,lineH){
   if(line)ctx.fillText(line,x,yy);
   return yy+lineH;
 }
+
+/* بطاقات مخملية فخمة زي نموذج المشكاة: مخمل تركوازي وإطار دهبي مزخرف */
+const mishkatLogo=new Image();mishkatLogo.src='icons/icon-192.png';
+mishkatLogo.onload=()=>{try{drawCard()}catch(e){} try{drawGift()}catch(e){}};
+function velvetBg(ctx,W,H){
+  const g=ctx.createRadialGradient(W*.5,-H*.1,80,W*.5,H*.45,W*1.05);
+  g.addColorStop(0,'#147a72');g.addColorStop(.38,'#0a4f4d');g.addColorStop(.72,'#073b3a');g.addColorStop(1,'#042625');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // طيّات مخمل ناعمة
+  for(let i=0;i<14;i++){
+    const x=-W*.25+i*(W/9);
+    const fg=ctx.createLinearGradient(x,0,x+W*.22,H);
+    fg.addColorStop(0,'rgba(0,0,0,0)');
+    fg.addColorStop(.45,i%2?'rgba(0,0,0,.30)':'rgba(140,255,235,.13)');
+    fg.addColorStop(.62,i%2?'rgba(120,240,220,.10)':'rgba(0,0,0,.24)');
+    fg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=fg;ctx.beginPath();
+    ctx.moveTo(x,-40);ctx.bezierCurveTo(x+W*.28,H*.30,x-W*.10,H*.62,x+W*.18,H+40);
+    ctx.lineTo(x+W*.42,H+40);ctx.bezierCurveTo(x+W*.12,H*.62,x+W*.48,H*.30,x+W*.24,-40);
+    ctx.closePath();ctx.fill();
+  }
+  // لمعة دهبية خفيفة فوق
+  const sheen=ctx.createRadialGradient(W*.5,0,40,W*.5,0,W*.75);
+  sheen.addColorStop(0,'rgba(255,224,140,.30)');sheen.addColorStop(1,'rgba(255,224,140,0)');
+  ctx.fillStyle=sheen;ctx.fillRect(0,0,W,H*.55);
+}
+function goldCorner(ctx,x,y,sx,sy){
+  ctx.save();ctx.translate(x,y);ctx.scale(sx,sy);
+  ctx.strokeStyle='#e6c85a';ctx.fillStyle='#c9a227';ctx.lineWidth=5;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(0,118);ctx.bezierCurveTo(4,54,54,4,118,0);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(14,118);ctx.bezierCurveTo(18,66,66,18,118,14);ctx.stroke();
+  for(const [cx,cy,r] of [[34,34,17],[66,20,11],[20,66,11]]){
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.arc(cx,cy,4,0,Math.PI*2);ctx.fill();
+  }
+  ctx.save();ctx.translate(52,52);ctx.rotate(Math.PI/4);ctx.strokeRect(-13,-13,26,26);ctx.restore();
+  ctx.restore();
+}
+function goldFrame(ctx,x,y,w,h){
+  ctx.strokeStyle='#8a6d00';ctx.lineWidth=12;ctx.strokeRect(x,y,w,h);
+  ctx.strokeStyle='#f4dc8a';ctx.lineWidth=5;ctx.strokeRect(x+8,y+8,w-16,h-16);
+  ctx.strokeStyle='rgba(230,200,90,.75)';ctx.lineWidth=2;ctx.strokeRect(x+20,y+20,w-40,h-40);
+  goldCorner(ctx,x+16,y+16,1,1);goldCorner(ctx,x+w-16,y+16,-1,1);
+  goldCorner(ctx,x+16,y+h-16,1,-1);goldCorner(ctx,x+w-16,y+h-16,-1,-1);
+}
+function velvetPanel(ctx,x,y,w,h){
+  const g=ctx.createRadialGradient(x+w/2,y,60,x+w/2,y+h/2,w*.75);
+  g.addColorStop(0,'#0e5c58');g.addColorStop(.65,'#073b3a');g.addColorStop(1,'#052e2d');
+  ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+  goldFrame(ctx,x,y,w,h);
+}
+function drawLogoPlaque(ctx,cx,y,size){
+  const w=size,h=size*1.12,x=cx-w/2;
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=22;ctx.shadowOffsetY=8;
+  ctx.fillStyle='#fffdf4';ctx.beginPath();ctx.roundRect(x,y,w,h,34);ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle='#e6c85a';ctx.lineWidth=6;ctx.beginPath();ctx.roundRect(x,y,w,h,34);ctx.stroke();
+  if(mishkatLogo.complete&&mishkatLogo.naturalWidth){
+    ctx.save();ctx.beginPath();ctx.roundRect(x+10,y+10,w-20,h-20,26);ctx.clip();
+    ctx.drawImage(mishkatLogo,x+10,y+10,w-20,h-20);ctx.restore();
+  }else{
+    ctx.fillStyle='#0d5454';ctx.font='bold 58px Amiri, serif';ctx.textAlign='center';
+    ctx.fillText('المشكاة',cx,y+h/2+20);
+  }
+}
+
 function drawCard(){
   const cv=$('dayCard');const ctx=cv.getContext('2d');
-  const t=THEMES[+(localStorage.getItem('mishkat-theme-v2')??THEMES.findIndex(x=>x.velvet))];
-  const g=ctx.createLinearGradient(0,0,0,1350);
-  g.addColorStop(0,t.teal);g.addColorStop(1,t.teal2);
-  ctx.fillStyle=g;ctx.fillRect(0,0,1080,1350);
-  ctx.strokeStyle=t.gold;ctx.lineWidth=10;ctx.strokeRect(36,36,1008,1278);
-  ctx.textAlign='center';ctx.fillStyle='#ffffff';
-  ctx.font='bold 92px Amiri, serif';ctx.fillText('المشكاة',540,170);
-  ctx.font='44px Cairo, sans-serif';ctx.fillStyle='#ffe9a8';
-  ctx.fillText('الأستاذ ناجي البسيوني',540,240);
-  ctx.fillStyle='#ffffff';ctx.font='42px Cairo, sans-serif';
+  velvetBg(ctx,1080,1350);
+  goldFrame(ctx,34,34,1012,1282);
+  ctx.textAlign='center';
+  drawLogoPlaque(ctx,540,58,150);
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=4;ctx.shadowOffsetY=7;
+  ctx.fillStyle='#8a6d00';ctx.font='bold 82px Amiri, serif';ctx.fillText('المشكاة',540,334);
+  ctx.fillStyle='#f4dc8a';ctx.shadowOffsetY=3;ctx.fillText('المشكاة',540,330);
+  ctx.font='bold 44px Cairo, sans-serif';ctx.fillStyle='#fff8e1';
+  ctx.shadowOffsetY=5;ctx.fillText('الأستاذ ناجي البسيوني',540,386);ctx.restore();
+  ctx.font='38px Cairo, sans-serif';ctx.fillStyle='#ffe9a8';
   const now=new Date();
-  ctx.fillText(new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now),540,330);
-  ctx.fillText(hijri(now),540,395);
-  ctx.fillStyle='rgba(255,255,255,.96)';
-  ctx.beginPath();ctx.roundRect(90,450,900,430,36);ctx.fill();
-  ctx.fillStyle=t.teal;ctx.font='bold 54px Amiri, serif';
-  wrapText(ctx,verse.t,540,560,800,92);
-  ctx.font='36px Cairo, sans-serif';ctx.fillStyle='#8a6d00';
-  ctx.fillText(verse.ref,540,830);
-  ctx.fillStyle='#ffffff';ctx.font='bold 46px Cairo, sans-serif';
-  ctx.fillText('عمل اليوم',540,960);
-  ctx.font='42px Cairo, sans-serif';
-  wrapText(ctx,AMAL[dayIdx],540,1030,880,64);
-  ctx.fillStyle='#ffe9a8';ctx.font='40px Cairo, sans-serif';
-  ctx.fillText('نور يومي.. وكلمة طيبة.. وأثر لا ينقطع',540,1245);
+  ctx.fillText(new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now)+'  ·  '+hijri(now),540,442);
+  velvetPanel(ctx,92,478,896,392);
+  ctx.fillStyle='#f4dc8a';ctx.font='bold 50px Cairo, sans-serif';
+  ctx.fillText('آية اليوم',540,558);
+  ctx.fillStyle='#ffffff';ctx.font='bold 56px Amiri, serif';
+  wrapText(ctx,verse.t,540,648,790,82);
+  ctx.font='bold 36px Cairo, sans-serif';ctx.fillStyle='#ffe9a8';
+  ctx.fillText(verse.ref,540,826);
+  velvetPanel(ctx,92,902,896,272);
+  ctx.fillStyle='#f4dc8a';ctx.font='bold 48px Cairo, sans-serif';
+  ctx.fillText('عمل اليوم',540,982);
+  ctx.fillStyle='#ffffff';ctx.font='bold 42px Cairo, sans-serif';
+  wrapText(ctx,AMAL[dayIdx],540,1052,800,60);
+  ctx.fillStyle='#ffe9a8';ctx.font='bold 38px Cairo, sans-serif';
+  ctx.fillText('نور يومي.. وكلمة طيبة.. وأثر لا ينقطع',540,1252);
 }
 function cardBlob(){return new Promise(r=>$('dayCard').toBlob(r,'image/png'))}
 $('shareCard').onclick=async()=>{
@@ -994,29 +1103,32 @@ paintChallenge();
 /* بطاقة هدية */
 let giftMode='sadaqa';
 function drawGift(){
-  const name=$('giftName').value.trim()||'حبيبنا';
+  const name=$('giftName').value.trim()||'أخي في الله';
   const cv=$('giftCard');const ctx=cv.getContext('2d');
-  const t=THEMES[+(localStorage.getItem('mishkat-theme-v2')??THEMES.findIndex(x=>x.velvet))];
-  const g=ctx.createLinearGradient(0,0,0,1350);g.addColorStop(0,t.teal);g.addColorStop(1,t.teal2);
-  ctx.fillStyle=g;ctx.fillRect(0,0,1080,1350);
-  ctx.strokeStyle=t.gold;ctx.lineWidth=10;ctx.strokeRect(36,36,1008,1278);
-  ctx.textAlign='center';ctx.fillStyle='#ffffff';
-  ctx.font='bold 92px Amiri, serif';ctx.fillText('المشكاة',540,180);
-  ctx.font='44px Cairo, sans-serif';ctx.fillStyle='#ffe9a8';
-  ctx.fillText('الأستاذ ناجي البسيوني',540,250);
-  ctx.fillStyle='#ffffff';ctx.font='bold 64px Cairo, sans-serif';
-  ctx.fillText(giftMode==='friday'?'جمعة مباركة':'صدقة جارية',540,420);
-  ctx.font='bold 76px Amiri, serif';ctx.fillStyle='#ffe9a8';
-  wrapText(ctx,name,540,560,880,96);
-  ctx.fillStyle='rgba(255,255,255,.96)';
-  ctx.beginPath();ctx.roundRect(90,700,900,360,36);ctx.fill();
-  ctx.fillStyle=t.teal;ctx.font='46px Cairo, sans-serif';
+  velvetBg(ctx,1080,1350);
+  goldFrame(ctx,34,34,1012,1282);
+  ctx.textAlign='center';
+  drawLogoPlaque(ctx,540,58,150);
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=4;ctx.shadowOffsetY=7;
+  ctx.fillStyle='#8a6d00';ctx.font='bold 82px Amiri, serif';ctx.fillText('المشكاة',540,334);
+  ctx.fillStyle='#f4dc8a';ctx.shadowOffsetY=3;ctx.fillText('المشكاة',540,330);
+  ctx.font='bold 44px Cairo, sans-serif';ctx.fillStyle='#fff8e1';
+  ctx.shadowOffsetY=5;ctx.fillText('الأستاذ ناجي البسيوني',540,386);ctx.restore();
+  ctx.fillStyle='#ffffff';ctx.font='bold 62px Cairo, sans-serif';
+  ctx.fillText(giftMode==='friday'?'جمعة مباركة':'صدقة جارية',540,486);
+  ctx.font='bold 40px Cairo, sans-serif';ctx.fillStyle='#ffe9a8';
+  ctx.fillText('أرسل إلى أخيك في الله',540,548);
+  velvetPanel(ctx,92,584,896,250);
+  ctx.font='bold 76px Amiri, serif';ctx.fillStyle='#f4dc8a';
+  wrapText(ctx,name,540,720,800,94);
+  velvetPanel(ctx,92,866,896,300);
+  ctx.fillStyle='#ffffff';ctx.font='bold 44px Cairo, sans-serif';
   const msg=giftMode==='friday'
     ?'تقبل الله منك صلاة الجمعة، وبارك لك في أهلك ومالك وصحتك، وجعل يومك نورًا وطمأنينة.'
     :'اللهم اجعل كل خير في تطبيق المشكاة في ميزان حسناته، وبارك له في عمره وأهله وماله.';
-  wrapText(ctx,msg,540,800,800,72);
-  ctx.fillStyle='#ffe9a8';ctx.font='40px Cairo, sans-serif';
-  ctx.fillText('نور يومي.. وكلمة طيبة.. وأثر لا ينقطع',540,1220);
+  wrapText(ctx,msg,540,972,790,68);
+  ctx.fillStyle='#ffe9a8';ctx.font='bold 38px Cairo, sans-serif';
+  ctx.fillText('نور يومي.. وكلمة طيبة.. وأثر لا ينقطع',540,1252);
 }
 $('drawSadaqa').onclick=()=>{giftMode='sadaqa';drawGift()};
 $('drawFriday').onclick=()=>{giftMode='friday';drawGift()};
@@ -1047,13 +1159,72 @@ const ASK=[
  [["قبلة"],"اتجاه القبلة من مكانك تلاقيه في صفحة القبلة، دوس حدد القبلة واسمح بالموقع."],
  [["ختمة","مصحف","قرآن"],"المصحف والتلاوة والتفسير الميسر ورفيق الختمة في صفحة المصحف والتلاوة."]
 ];
-$('askBtn').onclick=()=>{
+let lastAnswer='';
+function speakText(text){
+  if(!('speechSynthesis' in window)){$('voiceState').textContent='جهازك مش بيدعم نطق الإجابة، والإجابة مكتوبة قدامك.';return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='ar-EG';u.rate=.95;
+  const voices=speechSynthesis.getVoices();
+  const ar=voices.find(v=>/^ar([-_]|$)/i.test(v.lang)&&/EG/i.test(v.lang))||voices.find(v=>/^ar([-_]|$)/i.test(v.lang));
+  if(ar)u.voice=ar;
+  u.onstart=()=>{$('voiceState').textContent='البرنامج بيرد عليك دلوقتي…'};
+  u.onend=()=>{$('voiceState').textContent='خلص الرد. تقدر تسأل سؤال تاني بصوتك.'};
+  u.onerror=()=>{$('voiceState').textContent='الصوت وقف، والإجابة مكتوبة قدامك.'};
+  speechSynthesis.speak(u);
+}
+function answerAsk(speak){
   const q=$('askInput').value.trim();
+  if(!q){$('voiceState').textContent='قول سؤالك بصوتك أو اكتبه الأول.';return}
   const hit=ASK.find(([keys])=>keys.some(k=>q.includes(k)));
+  lastAnswer=hit?hit[1]:'السؤال ده محتاج فتوى خاصة، فاسأل دار الإفتاء المصرية أو عالم ثقة، وما تاخدش فتوى من غير مصدر.';
   $('askAnswer').innerHTML='';
   const d=document.createElement('div');d.className='dhikr';
-  d.textContent=hit?hit[1]:'السؤال ده محتاج فتوى خاصة، فاسأل دار الإفتاء المصرية أو عالم ثقة، وما تاخدش فتوى من غير مصدر.';
+  d.textContent=lastAnswer;
   $('askAnswer').appendChild(d);
+  if(speak)speakText(lastAnswer);
+}
+$('askBtn').onclick=()=>answerAsk(false);
+$('speakAnswerBtn').onclick=()=>{if(lastAnswer)speakText(lastAnswer);else answerAsk(true)};
+$('stopSpeakBtn').onclick=()=>{if('speechSynthesis' in window)speechSynthesis.cancel();$('voiceState').textContent='وقفنا الصوت.'};
+/* اسأل بصوتك: تعرّف على الكلام لو الجهاز يدعم */
+const SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recognizer=null,listening=false;
+if(!SpeechRec){
+  $('voiceState').textContent='السؤال بالصوت مش مدعوم على الجهاز أو المتصفح ده، اكتب سؤالك والبرنامج يرد عليك كتابة وصوت.';
+}
+$('voiceAskBtn').onclick=()=>{
+  if(!SpeechRec){$('voiceState').textContent='السؤال بالصوت مش مدعوم على الجهاز أو المتصفح ده، اكتب سؤالك.';$('askInput').focus();return}
+  if(listening&&recognizer){recognizer.stop();return}
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+  recognizer=new SpeechRec();
+  recognizer.lang='ar-EG';recognizer.interimResults=true;recognizer.continuous=false;recognizer.maxAlternatives=1;
+  let finalText='';
+  recognizer.onstart=()=>{
+    listening=true;$('voiceAskBtn').classList.add('listening');
+    $('voiceAskBtn').textContent='⏹ وقّف واسأل';
+    $('voiceState').textContent='سامعك… اتكلم دلوقتي وقول سؤالك.';
+  };
+  recognizer.onresult=e=>{
+    let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;
+      else interim+=e.results[i][0].transcript;
+    }
+    $('askInput').value=(finalText||interim).trim();
+    if(interim)$('voiceState').textContent='سامعك: '+interim;
+  };
+  recognizer.onerror=e=>{
+    const msgs={'not-allowed':'محتاج تسمح للمتصفح باستخدام الميكروفون عشان تسأل بصوتك.','service-not-allowed':'خدمة التعرف على الصوت مش متاحة دلوقتي، اكتب سؤالك.','no-speech':'ما سمعتش حاجة، دوس اسأل بصوتك وحاول تاني.','audio-capture':'مش لاقي ميكروفون شغال على الجهاز.','network':'التعرف على الصوت محتاج نت، اتأكد من الاتصال أو اكتب سؤالك.'};
+    $('voiceState').textContent=msgs[e.error]||'حصلت مشكلة في السؤال بالصوت، اكتب سؤالك.';
+  };
+  recognizer.onend=()=>{
+    listening=false;$('voiceAskBtn').classList.remove('listening');
+    $('voiceAskBtn').textContent='🎙 اسأل بصوتك';
+    const q=$('askInput').value.trim();
+    if(q){$('voiceState').textContent='سؤالك: '+q;answerAsk(true)}
+  };
+  try{recognizer.start()}catch(e){$('voiceState').textContent='مش قادر أبدأ السؤال بالصوت دلوقتي، اكتب سؤالك.'}
 };
 /* لغات العالم */
 const LANGS=[
