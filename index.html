@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تقويم المشكاة – ناجي البسيوني</title>
+<meta name="description" content="تقويم هجري وميلادي ومواقيت صلاة مصر – الأستاذ ناجي البسيوني">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d5454">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="تقويم المشكاة">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--teal:#0d5454;--teal2:#12706c;--gold:#c9a227;--bg:#eef6f5;--card:#ffffff;--ink:#17302f;--muted:#5b7371}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:19px}
+header{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;text-align:center;padding:18px 12px 14px;border-bottom:4px solid var(--gold)}
+header img{width:74px;height:74px;object-fit:cover;border-radius:18px;border:2px solid var(--gold);background:#fff}
+header h1{margin:6px 0 0;font-size:32px}header p{margin:2px 0 0;color:#ffe9a8;font-size:18px}
+main{max-width:760px;margin:0 auto;padding:14px 12px 30px}
+.card{background:var(--card);border-radius:20px;padding:16px;margin:14px 0;box-shadow:0 3px 14px rgba(13,84,84,.12)}
+.card h2{margin:0 0 10px;color:var(--teal);font-size:25px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+select,button{font:inherit;font-size:18px;border-radius:12px;border:2px solid var(--teal2);padding:9px 14px;background:#fff;color:var(--teal)}
+button{background:var(--teal);color:#fff;cursor:pointer}button.gold{background:var(--gold);border-color:var(--gold);color:#3a2d00}
+#todayLine{font-size:20px;text-align:center;margin:6px 0}
+#nextPrayer{text-align:center;background:#e7f3f1;border:2px solid var(--gold);border-radius:16px;padding:12px;margin:12px 0}
+#nextPrayer .name{font-size:30px;font-weight:700;color:var(--teal)}#countdown{font-size:24px;color:#8a6d00;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.prayer{background:#f2f8f7;border-radius:14px;padding:12px 6px;text-align:center}
+.prayer.next{outline:3px solid var(--gold);background:#fff8e1}
+.prayer .n{font-weight:700;color:var(--teal);font-size:20px}.prayer .t{font-size:22px;margin-top:4px}
+.note{color:var(--muted);font-size:16px;line-height:1.7}
+.cal-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.dow{text-align:center;font-weight:700;color:var(--teal);font-size:16px;padding:4px 0}
+.day{background:#f2f8f7;border-radius:12px;text-align:center;padding:8px 2px;cursor:pointer;min-height:58px}
+.day .g{font-size:20px;font-weight:700}.day .h{font-size:14px;color:#8a6d00}
+.day.today{outline:3px solid var(--teal2)}.day.selected{background:var(--teal);color:#fff}.day.selected .h{color:#ffe9a8}
+.day.empty{background:transparent;cursor:default}
+footer{text-align:center;color:var(--muted);padding:10px;font-size:16px}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,1fr)}header h1{font-size:27px}}
+</style>
+</head>
+<body>
+<header>
+  <img src="icons/icon-192.png" alt="شعار المشكاة">
+  <h1>المشكاة</h1>
+  <p>الأستاذ ناجي البسيوني</p>
+</header>
+<main>
+  <section class="card">
+    <div class="row"><h2>مواقيت الصلاة</h2>
+      <label>المدينة <select id="city"></select></label>
+    </div>
+    <div id="todayLine">جارٍ التحميل…</div>
+    <div id="nextPrayer"><div>الصلاة الجاية</div><div class="name" id="nextName">—</div><div id="countdown"></div></div>
+    <div class="grid" id="prayers"></div>
+    <p class="note">محسوبة بطريقة الهيئة المصرية العامة للمساحة وبتتجدد إلكترونيًا كل يوم. قد تختلف دقيقة عن بعض النتائج حسب تقريب الحساب ومكانك داخل المدينة.</p>
+    <div class="row"><button id="refresh">حدّث المواقيت</button><button class="gold" id="testAdhan">اسمع الأذان</button></div>
+  </section>
+  <section class="card">
+    <h2>تنبيهات الصلاة</h2>
+    <div class="row">
+      <label>تنبيه قبل الفرض
+        <select id="alertBefore">
+          <option value="0">بدون تنبيه</option>
+          <option value="5">قبل 5 دقائق</option>
+          <option value="10">قبل 10 دقائق</option>
+          <option value="15" selected>قبل 15 دقيقة</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="adhanAt" checked> الأذان وقت الفرض</label>
+    </div>
+    <p class="note"><strong>ملحوظة مهمة:</strong> التنبيه والأذان بيشتغلوا وصفحة التقويم مفتوحة على موبايلك والصوت مش على الصامت. لو قفلت الصفحة مش هيوصلك تنبيه.</p>
+    <button id="enableNotify">فعّل التنبيهات</button>
+    <span class="note" id="notifyState"></span>
+  </section>
+  <section class="card">
+    <div class="cal-head">
+      <button id="prevMonth">الشهر اللي فات</button>
+      <h2 id="monthTitle" style="margin:0"></h2>
+      <button id="nextMonth">الشهر الجاي</button>
+    </div>
+    <div class="cal" id="cal"></div>
+    <p class="note">الرقم الدهبي تحت كل يوم هو التاريخ الهجري. دوس على أي يوم عشان تشوف مواقيت صلاته.</p>
+    <div class="row"><button id="goToday">النهاردة</button><span id="selectedLine"></span></div>
+  </section>
+</main>
+<footer>تقويم المشكاة – الأستاذ ناجي البسيوني<br>نور يومي.. وكلمة طيبة.. وأثر لا ينقطع</footer>
+<audio id="adhanAudio" src="adhan.mp3" preload="auto"></audio>
+<script>
+const CITIES=[
+ ["المنصورة",31.0409,31.3785],["القاهرة",30.0444,31.2357],["الجيزة",30.0131,31.2089],
+ ["الإسكندرية",31.2001,29.9187],["طنطا",30.7865,31.0004],["الزقازيق",30.5877,31.5020],
+ ["بنها",30.4667,31.1833],["شبين الكوم",30.5549,31.0106],["دمياط",31.4175,31.8144],
+ ["بورسعيد",31.2653,32.3019],["الإسماعيلية",30.5965,32.2715],["السويس",29.9668,32.5498],
+ ["الفيوم",29.3084,30.8428],["بني سويف",29.0661,31.0994],["المنيا",28.1099,30.7503],
+ ["أسيوط",27.1783,31.1859],["سوهاج",26.5570,31.6948],["قنا",26.1642,32.7267],
+ ["الأقصر",25.6872,32.6396],["أسوان",24.0889,32.8998],["الغردقة",27.2579,33.8116],
+ ["شرم الشيخ",27.9158,34.3299],["العريش",31.1325,33.7984],["مرسى مطروح",31.3543,27.2373],
+ ["كفر الشيخ",31.1107,30.9388],["دمنهور",31.0341,30.4682]
+];
+const PRAYERS=[["Fajr","الفجر"],["Sunrise","الشروق"],["Dhuhr","الظهر"],["Asr","العصر"],["Maghrib","المغرب"],["Isha","العشاء"]];
+const $=id=>document.getElementById(id);
+const citySel=$('city');
+CITIES.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c[0];citySel.appendChild(o)});
+citySel.value=localStorage.getItem('mishkat-city')||'0';
+$('alertBefore').value=localStorage.getItem('mishkat-alert')||'15';
+$('adhanAt').checked=localStorage.getItem('mishkat-adhan')!=='0';
+let viewDate=new Date(); viewDate.setDate(1);
+let selected=new Date(); selected.setHours(0,0,0,0);
+let todayTimes=null; const fired=new Set();
+function hijri(d){try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){return ''}}
+function hijriDay(d){try{return new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',{day:'numeric'}).format(d)}catch(e){return ''}}
+function fmt12(hhmm){let[h,m]=hhmm.split(':').map(Number);const s=h<12?'ص':'م';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+s}
+function dateKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+async function fetchTimes(d){
+  const c=CITIES[+citySel.value];
+  const key='mishkat-times-'+c[0]+'-'+dateKey(d);
+  const cached=localStorage.getItem(key);
+  if(cached){try{return JSON.parse(cached)}catch(e){}}
+  const ts=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()/1000);
+  const url='https://api.aladhan.com/v1/timings/'+ts+'?latitude='+c[1]+'&longitude='+c[2]+'&method=5';
+  const res=await fetch(url); const json=await res.json();
+  const t=json.data.timings; const out={};
+  PRAYERS.forEach(([k])=>out[k]=t[k].slice(0,5));
+  localStorage.setItem(key,JSON.stringify(out));
+  return out;
+}
+function renderPrayers(times,when){
+  const box=$('prayers'); box.innerHTML='';
+  const now=new Date(); let nextKey=null;
+  if(dateKey(when)===dateKey(now)){
+    for(const[k]of PRAYERS){if(k==='Sunrise')continue;const[h,m]=times[k].split(':').map(Number);
+      const t=new Date(now);t.setHours(h,m,0,0); if(t>now){nextKey=k;break}}
+  }
+  PRAYERS.forEach(([k,ar])=>{
+    const div=document.createElement('div');div.className='prayer'+(k===nextKey?' next':'');
+    div.innerHTML='<div class="n">'+ar+'</div><div class="t">'+fmt12(times[k])+'</div>';
+    box.appendChild(div);
+  });
+}
+async function showDay(d){
+  const c=CITIES[+citySel.value];
+  $('todayLine').textContent=c[0]+' · '+new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d)+' · '+hijri(d);
+  try{
+    const times=await fetchTimes(d);
+    if(dateKey(d)===dateKey(new Date())) todayTimes=times;
+    renderPrayers(times,d);
+    $('selectedLine').textContent='مواقيت '+new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long'}).format(d);
+  }catch(e){$('todayLine').textContent='مش قادر أجيب المواقيت دلوقتي، اتأكد من النت ودوس حدّث المواقيت.'}
+}
+function tick(){
+  if(!todayTimes)return;
+  const now=new Date(); let next=null;
+  for(const[k,ar]of PRAYERS){if(k==='Sunrise')continue;const[h,m]=todayTimes[k].split(':').map(Number);
+    const t=new Date(now);t.setHours(h,m,0,0); if(t>now){next={k,ar,t};break}}
+  if(!next){$('nextName').textContent='الفجر بكرة إن شاء الله';$('countdown').textContent='';return}
+  $('nextName').textContent=next.ar+' '+fmt12(todayTimes[next.k]);
+  const s=Math.floor((next.t-now)/1000);
+  const hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;
+  $('countdown').textContent='باقي '+(hh?hh+' ساعة و':'')+mm+' دقيقة و'+ss+' ثانية';
+  checkAlerts(now);
+}
+function notify(title,body){
+  if('Notification' in window && Notification.permission==='granted'){
+    try{new Notification(title,{body,icon:'icons/icon-192.png'})}catch(e){}
+  }
+}
+function playAdhan(){const a=$('adhanAudio');a.currentTime=0;a.play().catch(()=>{})}
+function checkAlerts(now){
+  const before=+$('alertBefore').value;
+  PRAYERS.forEach(([k,ar])=>{if(k==='Sunrise')return;
+    const[h,m]=todayTimes[k].split(':').map(Number);
+    const t=new Date(now);t.setHours(h,m,0,0);
+    const diff=Math.floor((t-now)/1000);
+    if(before&&diff===before*60&&!fired.has(k+'-before')){fired.add(k+'-before');
+      notify('صلاة '+ar+' قربت','باقي '+before+' دقيقة على صلاة '+ar);playAdhan();}
+    if(diff===0&&!fired.has(k+'-at')){fired.add(k+'-at');
+      notify('حان وقت صلاة '+ar,'تقويم المشكاة – الأستاذ ناجي البسيوني');
+      if($('adhanAt').checked)playAdhan();}
+  });
+}
+function renderCal(){
+  const y=viewDate.getFullYear(),mo=viewDate.getMonth();
+  $('monthTitle').textContent=new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(viewDate);
+  const cal=$('cal');cal.innerHTML='';
+  ['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'].forEach(d=>{
+    const e=document.createElement('div');e.className='dow';e.textContent=d;cal.appendChild(e)});
+  const first=new Date(y,mo,1); const start=(first.getDay()+1)%7;
+  const days=new Date(y,mo+1,0).getDate(); const today=new Date();
+  for(let i=0;i<start;i++){const e=document.createElement('div');e.className='day empty';cal.appendChild(e)}
+  for(let d=1;d<=days;d++){
+    const date=new Date(y,mo,d);const e=document.createElement('div');e.className='day';
+    if(dateKey(date)===dateKey(today))e.classList.add('today');
+    if(dateKey(date)===dateKey(selected))e.classList.add('selected');
+    e.innerHTML='<div class="g">'+d+'</div><div class="h">'+hijriDay(date)+'</div>';
+    e.onclick=()=>{selected=date;renderCal();showDay(date)};
+    cal.appendChild(e);
+  }
+}
+citySel.onchange=()=>{localStorage.setItem('mishkat-city',citySel.value);fired.clear();showDay(selected);fetchTimes(new Date()).then(t=>todayTimes=t)};
+$('alertBefore').onchange=e=>localStorage.setItem('mishkat-alert',e.target.value);
+$('adhanAt').onchange=e=>localStorage.setItem('mishkat-adhan',e.target.checked?'1':'0');
+$('refresh').onclick=()=>{Object.keys(localStorage).filter(k=>k.startsWith('mishkat-times-')).forEach(k=>localStorage.removeItem(k));showDay(selected)};
+$('testAdhan').onclick=()=>{const a=$('adhanAudio');if(a.paused){playAdhan();$('testAdhan').textContent='أوقف الأذان'}else{a.pause();$('testAdhan').textContent='اسمع الأذان'}};
+$('adhanAudio').onended=()=>$('testAdhan').textContent='اسمع الأذان';
+$('prevMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCal()};
+$('nextMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCal()};
+$('goToday').onclick=()=>{selected=new Date();selected.setHours(0,0,0,0);viewDate=new Date();viewDate.setDate(1);renderCal();showDay(selected)};
+$('enableNotify').onclick=async()=>{
+  if(!('Notification' in window)){$('notifyState').textContent='المتصفح ده مش بيدعم التنبيهات، بس الأذان هيشتغل والصفحة مفتوحة.';return}
+  const p=await Notification.requestPermission();
+  $('notifyState').textContent=p==='granted'?'التنبيهات مفعّلة، وبتشتغل والصفحة مفتوحة.':'التنبيهات مش مفعّلة، والأذان هيشتغل والصفحة مفتوحة.';
+};
+renderCal();showDay(selected);
+fetchTimes(new Date()).then(t=>{todayTimes=t;tick()}).catch(()=>{});
+setInterval(tick,1000);
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+</body>
+</html>
