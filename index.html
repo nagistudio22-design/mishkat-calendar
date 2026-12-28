@@ -6,7 +6,7 @@
 <title>المشكاة – ناجي البسيوني</title>
 <meta name="description" content="تطبيق المشكاة الإسلامي: مواقيت صلاة وتقويم هجري وأذكار وسبحة وبطاقة اليوم – الأستاذ ناجي البسيوني">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0d5454">
+<meta name="theme-color" content="#073b3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="المشكاة">
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700;900&family=Tajawal:wght@400;700;900&family=Almarai:wght@400;700;800&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--teal:#0d5454;--teal2:#12706c;--gold:#c9a227;--bg:#eef6f5;--card:#ffffff;--ink:#17302f;--muted:#5b7371;--soft:#e7f3f1;--font:'Cairo',Tahoma,Arial,sans-serif}
+:root{--teal:#0d5454;--teal2:#12706c;--gold:#c9a227;--bg:#073b3a;--card:#fffdf4;--ink:#17302f;--muted:#5b7371;--soft:#e9dfc4;--font:'Cairo',Tahoma,Arial,sans-serif}
 *{box-sizing:border-box}body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);font-size:19px;line-height:1.8}
 header{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;text-align:center;padding:18px 12px 14px;border-bottom:4px solid var(--gold)}
 header img{width:74px;height:74px;object-fit:cover;border-radius:18px;border:2px solid var(--gold);background:#fff}
@@ -100,7 +100,7 @@ body.velvet footer{color:#ffe9a8}
 @media(max-width:480px){.grid{grid-template-columns:repeat(2,1fr)}header h1{font-size:28px}.verse{font-size:24px}}
 </style>
 </head>
-<body>
+<body class="velvet">
 <header>
   <img src="icons/icon-192.png" alt="شعار المشكاة">
   <h1>المشكاة</h1>
@@ -530,7 +530,7 @@ function applyTheme(i){
   r.setProperty('--bg',t.bg);r.setProperty('--soft',t.soft);r.setProperty('--ink',t.ink);
   r.setProperty('--card',i===5?'#1a2e2b':'#ffffff');
   document.body.classList.toggle('velvet',!!t.velvet);
-  localStorage.setItem('mishkat-theme',i);
+  localStorage.setItem('mishkat-theme-v2',i);
   document.querySelectorAll('.swatch').forEach((s,j)=>s.classList.toggle('active',j===i));
 }
 THEMES.forEach((t,i)=>{
@@ -538,7 +538,9 @@ THEMES.forEach((t,i)=>{
   if(t.velvet)b.classList.add('velvet-swatch');else b.style.background='linear-gradient(135deg,'+t.teal+' 55%,'+t.gold+' 55%)';
   b.onclick=()=>applyTheme(i);$('swatches').appendChild(b);
 });
-applyTheme(+(localStorage.getItem('mishkat-theme')||0));
+const DEFAULT_THEME=THEMES.findIndex(t=>t.velvet);
+const savedTheme=localStorage.getItem('mishkat-theme-v2');
+applyTheme(savedTheme===null?DEFAULT_THEME:+savedTheme);
 const fontSel=$('fontSel');
 fontSel.value=localStorage.getItem('mishkat-font')||fontSel.options[0].value;
 document.documentElement.style.setProperty('--font',fontSel.value);
@@ -744,7 +746,7 @@ function wrapText(ctx,text,x,y,maxW,lineH){
 }
 function drawCard(){
   const cv=$('dayCard');const ctx=cv.getContext('2d');
-  const t=THEMES[+(localStorage.getItem('mishkat-theme')||0)];
+  const t=THEMES[+(localStorage.getItem('mishkat-theme-v2')??THEMES.findIndex(x=>x.velvet))];
   const g=ctx.createLinearGradient(0,0,0,1350);
   g.addColorStop(0,t.teal);g.addColorStop(1,t.teal2);
   ctx.fillStyle=g;ctx.fillRect(0,0,1080,1350);
@@ -953,7 +955,7 @@ let giftMode='sadaqa';
 function drawGift(){
   const name=$('giftName').value.trim()||'حبيبنا';
   const cv=$('giftCard');const ctx=cv.getContext('2d');
-  const t=THEMES[+(localStorage.getItem('mishkat-theme')||0)];
+  const t=THEMES[+(localStorage.getItem('mishkat-theme-v2')??THEMES.findIndex(x=>x.velvet))];
   const g=ctx.createLinearGradient(0,0,0,1350);g.addColorStop(0,t.teal);g.addColorStop(1,t.teal2);
   ctx.fillStyle=g;ctx.fillRect(0,0,1080,1350);
   ctx.strokeStyle=t.gold;ctx.lineWidth=10;ctx.strokeRect(36,36,1008,1278);
