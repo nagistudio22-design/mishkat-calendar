@@ -277,6 +277,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
         </select>
       </label>
       <label><input type="checkbox" id="adhanAt" checked> الأذان وقت الفرض</label>
+      <label><input type="checkbox" id="alertAt" checked> تنبيه عند دخول الوقت بالظبط</label>
     </div>
     <div class="row" style="margin-top:12px">
       <label>صوت الأذان
@@ -374,6 +375,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
           <option value="minshawi">الشيخ محمد صديق المنشاوي</option>
           <option value="husary">الشيخ محمود خليل الحصري</option>
           <option value="alafasy">الشيخ مشاري راشد العفاسي</option>
+          <option value="amer">الشيخ أحمد محمد عامر</option>
         </select>
       </label>
     </div>
@@ -383,9 +385,21 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
       <button class="soft" id="stopSurah">أوقف التلاوة</button>
       <label><input type="checkbox" id="showTafsir"> أظهر التفسير الميسر</label>
     </div>
+    <div class="row" style="margin-top:10px">
+      <label>حفظ بتكرار الآية من آية <input type="number" id="memFrom" min="1" value="1" style="width:70px"></label>
+      <label>لآية <input type="number" id="memTo" min="1" value="1" style="width:70px"></label>
+      <label>التكرار
+        <select id="memRepeat">
+          <option value="10" selected>10 مرات</option>
+          <option value="15">15 مرة</option>
+        </select>
+      </label>
+      <button class="gold" id="playMemorize">احفظ بالتكرار</button>
+    </div>
+    <p class="note">اختار السورة والقارئ ورقم الآية وعدد التكرار، ودوس احفظ بالتكرار. التكرار بيشتغل بصوت القارئ اللي اخترته، وبيحتاج نت أول مرة.</p>
     <p class="note" id="quranState"></p>
     <div id="ayahs"></div>
-    <p class="src">المصدر: شبكة الإسلام Islamic Network وAlQuran Cloud، النص بالرسم العثماني من غير أي تغيير، والتفسير: التفسير الميسر. التلاوة بتتبث من مصدرها للاستخدام الشخصي والتعليمي المجاني، وحقوق التسجيل لأصحابها.</p>
+    <p class="src">المصدر: شبكة الإسلام Islamic Network وAlQuran Cloud، النص بالرسم العثماني من غير أي تغيير، والتفسير: التفسير الميسر. التلاوة بتتبث من مصدرها للاستخدام الشخصي والتعليمي المجاني، وحقوق التسجيل لأصحابها. تلاوة الشيخ أحمد محمد عامر وتوقيتات آياتها من mp3quran.net، وهو بيقول إن أي حد يقدر ينسخ ويستخدم مواده.</p>
   </div>
   <div class="card">
     <h2>الختمة ورفيق الختمة</h2>
@@ -680,6 +694,7 @@ CITIES.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.text
 citySel.value=localStorage.getItem('mishkat-city')||'0';
 $('alertBefore').value=localStorage.getItem('mishkat-alert')||'15';
 $('adhanAt').checked=localStorage.getItem('mishkat-adhan')!=='0';
+  $('alertAt').checked=localStorage.getItem('mishkat-alert-at')!=='0';
 let viewDate=new Date();viewDate.setDate(1);
 let selected=new Date();selected.setHours(0,0,0,0);
 let todayTimes=null;const fired=new Set();
@@ -766,8 +781,13 @@ function tick(){
   checkAlerts(now);
 }
 function notify(title,body){
-  if('Notification' in window&&Notification.permission==='granted'){
-    try{new Notification(title,{body,icon:'icons/icon-192.png'})}catch(e){}
+  if(navigator.vibrate)try{navigator.vibrate([300,150,300])}catch(e){}
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  const opts={body:body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'mishkat-prayer',renotify:true};
+  if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+    navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,opts)).catch(()=>{try{new Notification(title,opts)}catch(e){}});
+  }else{
+    try{new Notification(title,opts)}catch(e){}
   }
 }
 const ADHAN_VOICES={minshawi:'adhan-minshawi.mp3',hussary:'adhan-hussary.mp3',current:'adhan.mp3'};
@@ -785,15 +805,19 @@ applyAdhanVoice();
 $('adhanVoice').onchange=e=>{localStorage.setItem('mishkat-adhan-voice',applyAdhanVoice())};
 function playAdhan(){applyAdhanVoice();const a=$('adhanAudio');a.currentTime=0;a.play().catch(()=>{})}
 function checkAlerts(now){
+  if(!todayTimes)return;
   const before=+$('alertBefore').value;
+  const day=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate();
   PRAYERS.forEach(([k,ar])=>{if(k==='Sunrise')return;
+    if(!todayTimes[k])return;
     const[h,m]=todayTimes[k].split(':').map(Number);
     const t=new Date(now);t.setHours(h,m,0,0);
     const diff=Math.floor((t-now)/1000);
-    if(before&&diff===before*60&&!fired.has(k+'-before')){fired.add(k+'-before');
+    /* نافذة 90 ثانية عشان التنبيه ما يفوتش لو المتصفح أخّر المؤقت ثانية */
+    if(before&&diff<=before*60&&diff>before*60-90&&!fired.has(day+'-'+k+'-before')){fired.add(day+'-'+k+'-before');
       notify('صلاة '+ar+' قربت','باقي '+before+' دقيقة على صلاة '+ar);playAdhan()}
-    if(diff===0&&!fired.has(k+'-at')){fired.add(k+'-at');
-      notify('حان وقت صلاة '+ar,'المشكاة – الأستاذ ناجي البسيوني');
+    if(diff<=0&&diff>-90&&!fired.has(day+'-'+k+'-at')){fired.add(day+'-'+k+'-at');
+      if($('alertAt').checked)notify('حان وقت صلاة '+ar,'دخل وقت صلاة '+ar+' دلوقتي. المشكاة – الأستاذ ناجي البسيوني');
       if($('adhanAt').checked)playAdhan()}
   });
 }
@@ -819,6 +843,7 @@ function renderCal(){
 citySel.onchange=()=>{localStorage.setItem('mishkat-city',citySel.value);fired.clear();showDay(selected);fetchTimes(new Date()).then(t=>{todayTimes=t;renderPrayersInto($('prayersHome'),t,new Date())})};
 $('alertBefore').onchange=e=>localStorage.setItem('mishkat-alert',e.target.value);
 $('adhanAt').onchange=e=>localStorage.setItem('mishkat-adhan',e.target.checked?'1':'0');
+$('alertAt').onchange=e=>localStorage.setItem('mishkat-alert-at',e.target.checked?'1':'0');
 $('refresh').onclick=()=>{Object.keys(localStorage).filter(k=>k.startsWith('mishkat-times-')).forEach(k=>localStorage.removeItem(k));showDay(selected)};
 $('testAdhan').onclick=()=>{const a=$('adhanAudio');if(a.paused){playAdhan();$('testAdhan').textContent='أوقف الأذان'}else{a.pause();$('testAdhan').textContent='اسمع الأذان'}};
 $('adhanAudio').onended=()=>$('testAdhan').textContent='اسمع الأذان';
@@ -1183,13 +1208,14 @@ LEARN.forEach(item=>{
 const RECITERS={
   minshawi:{edition:'ar.minshawi',name:'الشيخ محمد صديق المنشاوي',fullSurah:false},
   husary:{edition:'ar.husary',name:'الشيخ محمود خليل الحصري',fullSurah:false},
-  alafasy:{edition:'ar.alafasy',name:'الشيخ مشاري راشد العفاسي',fullSurah:true}
+  alafasy:{edition:'ar.alafasy',name:'الشيخ مشاري راشد العفاسي',fullSurah:true},
+  amer:{name:'الشيخ أحمد محمد عامر',fullSurah:true,surahBase:'https://cdn.mp3quran.net/audio/ahmad-amer/r1/',timings:'ahmad-amer/r1'}
 };
 /* عدد آيات كل سورة بالترتيب، لحساب رقم الآية العام في ملفات التلاوة آية آية */
 const AYAH_COUNTS=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
 const surahAudio=new Audio();
 surahAudio.preload='auto';
-let recitation={urls:[],index:0,token:0,reciter:null,surah:0};
+let recitation={urls:[],index:0,token:0,reciter:null,surah:0,repeatTotal:1,repeatDone:0,segments:null,segIndex:0,memFrom:0};
 let nextAyahAudio=null;
 function selectedReciter(){
   const key=$('reciterSel').value;
@@ -1198,7 +1224,7 @@ function selectedReciter(){
 $('reciterSel').value=localStorage.getItem('mishkat-reciter')||'minshawi';
 if(!RECITERS[$('reciterSel').value])$('reciterSel').value='minshawi';
 function stopRecitation(message){
-  recitation.token++;recitation.urls=[];recitation.index=0;
+  recitation.token++;recitation.urls=[];recitation.index=0;recitation.segments=null;recitation.repeatTotal=1;recitation.repeatDone=0;
   surahAudio.pause();surahAudio.removeAttribute('src');surahAudio.load();
   if(nextAyahAudio){nextAyahAudio.pause();nextAyahAudio.removeAttribute('src');nextAyahAudio.load();nextAyahAudio=null}
   if(message)$('quranState').textContent=message;
@@ -1252,11 +1278,19 @@ $('loadSurah').onclick=async()=>{
   }catch(e){$('quranState').textContent='مش قادر أجيب السورة دلوقتي، اتأكد من النت وحاول تاني.'}
 };
 function recitationUrls(surah,reciter){
+  if(reciter.surahBase)return[reciter.surahBase+String(surah).padStart(3,'0')+'.mp3'];
   if(reciter.fullSurah)return['https://cdn.islamic.network/quran/audio-surah/128/'+reciter.edition+'/'+surah+'.mp3'];
   let firstAyah=1;
   for(let i=0;i<surah-1;i++)firstAyah+=AYAH_COUNTS[i];
   return Array.from({length:AYAH_COUNTS[surah-1]},(_,i)=>
     'https://cdn.islamic.network/quran/audio/128/'+reciter.edition+'/'+(firstAyah+i)+'.mp3');
+}
+function ayahRangeUrls(surah,reciter,from,to){
+  let firstAyah=1;
+  for(let i=0;i<surah-1;i++)firstAyah+=AYAH_COUNTS[i];
+  const urls=[];
+  for(let a=from;a<=to;a++)urls.push('https://cdn.islamic.network/quran/audio/128/'+reciter.edition+'/'+(firstAyah+a-1)+'.mp3');
+  return urls;
 }
 function preloadNextAyah(){
   const next=recitation.urls[recitation.index+1];
@@ -1267,8 +1301,14 @@ function preloadNextAyah(){
 function playRecitationAt(index,token){
   if(token!==recitation.token)return;
   if(index>=recitation.urls.length){
-    recitation.urls=[];recitation.index=0;
-    $('quranState').textContent='خلصت السورة، تقبل الله.';
+    if(recitation.repeatDone+1<recitation.repeatTotal){
+      recitation.repeatDone++;
+      playRecitationAt(0,token);
+      return;
+    }
+    const wasMemorize=recitation.repeatTotal>1;
+    recitation.urls=[];recitation.index=0;recitation.repeatTotal=1;recitation.repeatDone=0;
+    $('quranState').textContent=wasMemorize?'خلص التكرار، تقبل الله وربنا يثبت الحفظ.':'خلصت السورة، تقبل الله.';
     return;
   }
   recitation.index=index;
@@ -1286,9 +1326,13 @@ function playRecitationAt(index,token){
 surahAudio.onplaying=()=>{
   if(!recitation.urls.length)return;
   const reciter=RECITERS[recitation.reciter];
-  $('quranState').textContent=reciter.fullSurah
-    ?'التلاوة شغالة بصوت '+reciter.name+'.'
-    :'التلاوة شغالة بصوت '+reciter.name+'، آية '+(recitation.index+1)+' من '+recitation.urls.length+'.';
+  if(recitation.repeatTotal>1){
+    $('quranState').textContent='الحفظ بالتكرار بصوت '+reciter.name+'، آية '+(recitation.memFrom+recitation.index)+'، مرة '+(recitation.repeatDone+1)+' من '+recitation.repeatTotal+'.';
+  }else{
+    $('quranState').textContent=reciter.fullSurah
+      ?'التلاوة شغالة بصوت '+reciter.name+'.'
+      :'التلاوة شغالة بصوت '+reciter.name+'، آية '+(recitation.index+1)+' من '+recitation.urls.length+'.';
+  }
 };
 surahAudio.onended=()=>playRecitationAt(recitation.index+1,recitation.token);
 surahAudio.onerror=()=>{
@@ -1311,9 +1355,86 @@ $('playSurah').onclick=()=>{
   const adhan=$('adhanAudio');
   if(adhan&&!adhan.paused)adhan.pause();
   stopRecitation();
-  recitation={urls:recitationUrls(n,RECITERS[key]),index:0,token:recitation.token+1,reciter:key,surah:n};
+  recitation={urls:recitationUrls(n,RECITERS[key]),index:0,token:recitation.token+1,reciter:key,surah:n,repeatTotal:1,repeatDone:0,segments:null,segIndex:0,memFrom:0};
   playRecitationAt(0,recitation.token);
 };
+function playSegmentAt(segIndex,token){
+  if(token!==recitation.token||!recitation.segments)return;
+  if(segIndex>=recitation.segments.length){
+    if(recitation.repeatDone+1<recitation.repeatTotal){
+      recitation.repeatDone++;
+      playSegmentAt(0,token);
+      return;
+    }
+    recitation.segments=null;recitation.urls=[];recitation.repeatTotal=1;recitation.repeatDone=0;
+    surahAudio.pause();
+    $('quranState').textContent='خلص التكرار، تقبل الله وربنا يثبت الحفظ.';
+    return;
+  }
+  recitation.segIndex=segIndex;
+  const seg=recitation.segments[segIndex];
+  const reciter=RECITERS[recitation.reciter];
+  $('quranState').textContent='الحفظ بالتكرار بصوت '+reciter.name+'، آية '+seg.ayah+'، مرة '+(recitation.repeatDone+1)+' من '+recitation.repeatTotal+'.';
+  const seekAndPlay=()=>{
+    if(token!==recitation.token)return;
+    try{surahAudio.currentTime=seg.start/1000}catch(e){}
+    const started=surahAudio.play();
+    if(started&&started.catch)started.catch(()=>{
+      if(token!==recitation.token)return;
+      $('quranState').textContent='مش قادر أشغل التكرار دلوقتي. اتأكد إن النت شغال وإن صوت الموبايل مش على الصامت، وبعدين دوس احفظ بالتكرار تاني.';
+    });
+  };
+  if(surahAudio.readyState>=1)seekAndPlay();
+  else surahAudio.addEventListener('loadedmetadata',seekAndPlay,{once:true});
+}
+surahAudio.ontimeupdate=()=>{
+  if(!recitation.segments)return;
+  const seg=recitation.segments[recitation.segIndex];
+  if(seg&&surahAudio.currentTime*1000>=seg.end-80){
+    playSegmentAt(recitation.segIndex+1,recitation.token);
+  }
+};
+$('playMemorize').onclick=async()=>{
+  const n=parseInt($('surahSel').value,10);
+  const from=parseInt($('memFrom').value,10);
+  const to=parseInt($('memTo').value,10);
+  const repeat=parseInt($('memRepeat').value,10);
+  if(!n||n<1||n>114){$('quranState').textContent='اختار السورة الأول.';return}
+  if(!from||!to||from<1||to<from||to>AYAH_COUNTS[n-1]){
+    $('quranState').textContent='رقم الآية مش مظبوط، السورة دي فيها '+AYAH_COUNTS[n-1]+' آية.';
+    return;
+  }
+  const key=selectedReciter();
+  localStorage.setItem('mishkat-reciter',key);
+  localStorage.setItem('mishkat-surah',String(n));
+  localStorage.setItem('mishkat-mem-repeat',String(repeat));
+  const adhan=$('adhanAudio');
+  if(adhan&&!adhan.paused)adhan.pause();
+  stopRecitation();
+  const token=recitation.token+1;
+  if(RECITERS[key].timings){
+    $('quranState').textContent='بجهز التكرار بصوت '+RECITERS[key].name+'… محتاج نت أول مرة.';
+    try{
+      const r=await fetch('https://api.mp3quran.net/v4/recitations/'+RECITERS[key].timings+'/surahs/'+n+'/ayah-timings?ayah='+from+'-'+to);
+      if(!r.ok)throw new Error('timings');
+      const j=await r.json();
+      const rows=j&&j.data&&j.data.ayahs;
+      if(!Array.isArray(rows)||!rows.length)throw new Error('timings');
+      const segments=rows.map(row=>({ayah:row[0],start:row[1],end:row[2]}));
+      recitation={urls:recitationUrls(n,RECITERS[key]),index:0,token:token,reciter:key,surah:n,repeatTotal:repeat,repeatDone:0,segments:segments,segIndex:0,memFrom:from};
+      surahAudio.src=recitation.urls[0];
+      surahAudio.load();
+      playSegmentAt(0,token);
+    }catch(e){
+      $('quranState').textContent='مش قادر أجهز التكرار دلوقتي، اتأكد من النت وحاول تاني.';
+    }
+    return;
+  }
+  recitation={urls:ayahRangeUrls(n,RECITERS[key],from,to),index:0,token:token,reciter:key,surah:n,repeatTotal:repeat,repeatDone:0,segments:null,segIndex:0,memFrom:from};
+  playRecitationAt(0,token);
+};
+$('memRepeat').value=localStorage.getItem('mishkat-mem-repeat')||'10';
+if($('memRepeat').value!=='10'&&$('memRepeat').value!=='15')$('memRepeat').value='10';
 $('stopSurah').onclick=()=>stopRecitation('أوقفت التلاوة.');
 /* الختمة */
 function paintKhatma(){
