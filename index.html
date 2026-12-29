@@ -201,6 +201,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
   <button data-page="sebha">السبحة</button>
   <button data-page="card">بطاقة اليوم</button>
   <button data-page="quran">المصحف والتلاوة</button>
+  <button data-page="ibtihalat">ابتهالات طوبار</button>
   <button data-page="hadith">الحديث</button>
   <button data-page="sira">السيرة والقصص</button>
   <button data-page="learn">اتعلم دينك</button>
@@ -459,7 +460,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
     <p class="note">اختار السورة والقارئ ورقم الآية وعدد التكرار من مرة واحدة ل15 مرة، ودوس احفظ بالتكرار. التكرار بيشتغل بصوت القارئ اللي اخترته، وبيحتاج نت أول مرة.</p>
     <p class="note" id="quranState"></p>
     <div id="ayahs"></div>
-    <p class="src">المصدر: شبكة الإسلام Islamic Network وAlQuran Cloud، النص بالرسم العثماني من غير أي تغيير، والتفسير: التفسير الميسر. التلاوة بتتبث من مصدرها للاستخدام الشخصي والتعليمي المجاني، وحقوق التسجيل لأصحابها. تلاوة الشيخ أحمد محمد عامر وتوقيتات آياتها من mp3quran.net، وهو بيقول إن أي حد يقدر ينسخ ويستخدم مواده.</p><div class="card"><h3>ركن ابتهالات الشيخ نصر الدين طوبار</h3><p class="note">مجموعة ابتهالات وتواشيح بصوت الشيخ نصر الدين طوبار، بتشتغل من النت.</p><audio id="tobarAudio" controls style="width:100%"></audio><div id="tobarList"></div><p class="src">المصدر: مجموعة «ابتهالات وتواشيح الشيخ نصر الدين طوبار» على Internet Archive، وحقوق التسجيل لأصحابها.</p></div>
+    <p class="src">المصدر: شبكة الإسلام Islamic Network وAlQuran Cloud، النص بالرسم العثماني من غير أي تغيير، والتفسير: التفسير الميسر. التلاوة بتتبث من مصدرها للاستخدام الشخصي والتعليمي المجاني، وحقوق التسجيل لأصحابها. تلاوة الشيخ عبد الباسط عبد الصمد والشيخ ياسر الدوسري والشيخ أحمد محمد عامر وتوقيتات آياتها من mp3quran.net، وهو بيقول إن أي حد يقدر ينسخ ويستخدم مواده.</p>
   </div>
   <div class="card">
     <h2>الختمة ورفيق الختمة</h2>
@@ -469,6 +470,20 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
     <progress id="khatmaBar" max="604" value="1"></progress>
     <p class="bigtext" id="khatmaLine"></p>
     <button class="gold" id="saveKhatma">احفظ مكاني</button>
+  </div>
+</section>
+<!-- ابتهالات طوبار -->
+<section class="page" id="page-ibtihalat">
+  <div class="card">
+    <h2>ابتهالات الشيخ نصر الدين طوبار</h2>
+    <p class="note">خانة لوحدها للابتهالات والتواشيح بصوت الشيخ نصر الدين طوبار. دوس على اسم الابتهال وهيشتغل على طول، وبتشتغل من النت.</p>
+    <audio id="tobarAudio" controls style="width:100%"></audio>
+    <p class="note" id="tobarNow">اختار ابتهال من القائمة.</p>
+    <div class="row"><button class="soft" id="tobarStop">أوقف الابتهال</button></div>
+    <label style="display:block;margin-top:12px">ابحث عن ابتهال <input type="search" id="tobarSearch" placeholder="اكتب اسم الابتهال" style="width:100%"></label>
+    <p class="note" id="tobarCount">بجيب قائمة الابتهالات…</p>
+    <div id="tobarList"></div>
+    <p class="src">المصدر: مجموعة «ابتهالات وتواشيح الشيخ نصر الدين طوبار» على Internet Archive، وحقوق التسجيل لأصحابها.</p>
   </div>
 </section>
 <!-- الحديث -->
@@ -1816,7 +1831,7 @@ const RECITERS={
   husary:{edition:'ar.husary',name:'الشيخ محمود خليل الحصري',fullSurah:false},
   alafasy:{edition:'ar.alafasy',name:'الشيخ مشاري راشد العفاسي',fullSurah:true},
   amer:{name:'الشيخ أحمد محمد عامر',fullSurah:true,surahBase:'https://cdn.mp3quran.net/audio/ahmad-amer/r1/',timings:'ahmad-amer/r1'},
-  abdulbasit:{edition:'ar.abdulbasitmurattal',name:'الشيخ عبد الباسط عبد الصمد',fullSurah:false},
+  abdulbasit:{name:'الشيخ عبد الباسط عبد الصمد',fullSurah:true,surahBase:'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r1/',timings:'abdulbasit-abdulsamad/r1'},
   yasser:{name:'الشيخ ياسر الدوسري',fullSurah:true,surahBase:'https://cdn.mp3quran.net/audio/yasser-dosari/r1/',timings:'yasser-dosari/r1'}
 };
 /* عدد آيات كل سورة بالترتيب، لحساب رقم الآية العام في ملفات التلاوة آية آية */
@@ -2060,13 +2075,33 @@ $('playMemorize').onclick=async()=>{
 $('memRepeat').value=localStorage.getItem('mishkat-mem-repeat')||'10';
 if(!/^(?:[1-9]|1[0-5])$/.test($('memRepeat').value))$('memRepeat').value='10';
 
-/* ركن طوبار */
+/* خانة ابتهالات طوبار */
+let tobarFiles=[];
+function paintTobar(){
+  const list=document.getElementById('tobarList');if(!list)return;
+  const q=(document.getElementById('tobarSearch').value||'').trim();
+  const shown=tobarFiles.filter(f=>!q||(f.title||f.name).includes(q));
+  list.innerHTML='';
+  shown.slice(0,120).forEach(f=>{
+    const b=document.createElement('button');b.className='soft';b.style.margin='4px';b.style.display='block';b.style.width='100%';b.style.textAlign='right';
+    b.textContent='▶ '+(f.title||f.name.replace(/\.mp3$/i,''));
+    b.onclick=()=>{
+      const a=document.getElementById('tobarAudio');
+      stopRecitation();
+      a.src='https://archive.org/download/ibtihalat-nasr-el-din-tobar/'+encodeURIComponent(f.name);
+      document.getElementById('tobarNow').textContent='بيشتغل دلوقتي: '+(f.title||f.name.replace(/\.mp3$/i,''));
+      const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{document.getElementById('tobarNow').textContent='مش قادر أشغل الابتهال دلوقتي، اتأكد من النت ودوس عليه تاني.'});
+    };
+    list.appendChild(b);
+  });
+  document.getElementById('tobarCount').textContent=shown.length?('المعروض '+Math.min(120,shown.length)+' من '+shown.length+' ابتهال، اكتب في البحث عشان توصل لأي ابتهال.'):'مفيش ابتهال بالاسم ده، جرّب كلمة تانية.';
+}
+document.getElementById('tobarSearch').addEventListener('input',paintTobar);
+document.getElementById('tobarStop').onclick=()=>{const a=document.getElementById('tobarAudio');a.pause();document.getElementById('tobarNow').textContent='أوقفت الابتهال.'};
 fetch('https://archive.org/metadata/ibtihalat-nasr-el-din-tobar').then(r=>r.json()).then(d=>{
- const files=(d.files||[]).filter(f=>/\.mp3$/i.test(f.name));
- const list=document.getElementById('tobarList'); if(!list)return;
- files.slice(0,60).forEach(f=>{const b=document.createElement('button');b.className='soft';b.style.margin='4px';b.textContent=(f.title||f.name.replace(/\.mp3$/i,''));b.onclick=()=>{const a=document.getElementById('tobarAudio');a.src='https://archive.org/download/ibtihalat-nasr-el-din-tobar/'+encodeURIComponent(f.name);a.play();};list.appendChild(b);});
- if(!files.length)list.textContent='مش قادر أجيب قائمة الابتهالات دلوقتي، اتأكد من النت.';
-}).catch(()=>{const l=document.getElementById('tobarList');if(l)l.textContent='مش قادر أجيب قائمة الابتهالات دلوقتي، اتأكد من النت.';});
+  tobarFiles=(d.files||[]).filter(f=>/\.mp3$/i.test(f.name));
+  paintTobar();
+}).catch(()=>{const c=document.getElementById('tobarCount');if(c)c.textContent='مش قادر أجيب قائمة الابتهالات دلوقتي، اتأكد من النت وافتح الخانة تاني.';});
 
 $('stopSurah').onclick=()=>stopRecitation('أوقفت التلاوة.');
 /* الختمة */
