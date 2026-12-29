@@ -171,9 +171,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
 @media(prefers-reduced-motion:reduce){#page-learn details.learn-card{transition:none}}
 
 .voiceRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-#voiceAskBtn.listening{background:linear-gradient(180deg,#f4dc8a,#d9b73c 55%,#b18f1e);color:#3a2d00;animation:voicePulse 1s ease-in-out infinite}
 @keyframes voicePulse{0%,100%{transform:translateY(-2px) scale(1)}50%{transform:translateY(-4px) scale(1.04)}}
-@media(prefers-reduced-motion:reduce){#voiceAskBtn.listening{animation:none}}
 @media(prefers-reduced-motion:reduce){button,select,.swatch{transition:none}}
 .wird-item{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border:2px solid rgba(201,162,39,.55);border-radius:16px;padding:12px 14px;margin:10px 0;font-size:20px}
 .wird-item input{width:30px;height:30px;flex:0 0 auto;margin-top:6px}
@@ -569,15 +567,12 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
 <section class="page" id="page-ask">
   <div class="card">
     <h2>اسأل المشكاة</h2>
-    <p class="note">اكتب سؤالك أو دوس «اسأل بصوتك» وقوله، والرد يوصلك <b>مكتوبًا</b> بمصدره من القرآن والسنة. الصوت اختياري: لو عاوز تسمع الإجابة دوس «اسمع الإجابة» بعد ما تظهر. ولو جهازك مش داعم السؤال بالصوت، دوس علامة الميكروفون في لوحة المفاتيح وانت واقف في خانة السؤال واتكلم، أو اكتب سؤالك. الفتوى الخاصة مكانها دار الإفتاء المصرية.</p>
+    <p class="note">اكتب سؤالك، والرد يوصلك <b>مكتوبًا</b> بمصدره من القرآن والسنة. الفتوى الخاصة مكانها دار الإفتاء المصرية.</p>
     <input type="text" id="askInput" placeholder="مثال: إزاي أتوضى؟ أو زكاة المال قد إيه؟">
     <div class="voiceRow">
-      <button class="gold" id="voiceAskBtn">🎙 اسأل بصوتك</button>
       <button id="askBtn">اسأل</button>
-      <button class="soft" id="speakAnswerBtn">🔊 اسمع الإجابة</button>
-      <button class="soft" id="stopSpeakBtn">أوقف الصوت</button>
     </div>
-    <p class="note" id="voiceState"></p>
+    <p class="note" id="askState"></p>
     <div id="askChips" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px"></div>
     <div id="askAnswer" style="margin-top:12px"></div>
   </div>
@@ -2179,181 +2174,7 @@ const ASK_NEW=[
  {t:"صلاة الاستسقاء",k:["صلاة الاستسقاء","طلب المطر","الدعاء بنزول المطر"],a:"صلاة الاستسقاء سنة عند تأخر المطر، يخرج الناس إلى المصلى متذللين فيصلون ركعتين ويكثرون من الاستغفار والدعاء. وقد استسقى النبي صلى الله عليه وسلم فصلى ركعتين جهر فيهما بالقراءة، رواه البخاري 1024 ومسلم 894."}
 ];
 ASK.push(...ASK_NEW);
-const ASK_RECORDED_COUNT=72; /* المواضيع اللي لها مقطع صوتي مسجل في ask-answers.mp3 */
-const ASK_UNKNOWN_SEG=72; /* مقطع رسالة عدم الفهم في آخر الملف المسجل */
-/* صوت الإجابات مسجل بالفصحى في ملف واحد، وكل إجابة لها بداية ونهاية بالثانية،
-   وآخر مقطع لرسالة عدم الفهم. لو الملف ما اشتغلش، البديل صوت فصحى من النت ثم صوت الموبايل. */
-const ASK_AUDIO_FILE='ask-answers.mp3';
-const ASK_SEG=[[0.0, 19.61], [20.31, 39.46], [40.16, 64.38], [65.08, 85.69], [86.39, 104.94], [105.64, 120.98], [121.68, 142.7], [143.4, 160.11], [160.81, 174.61], [175.31, 204.44], [205.14, 232.19], [232.89, 257.37], [258.07, 279.29], [279.99, 303.41], [304.11, 323.1], [323.8, 334.98], [335.68, 351.78], [352.48, 365.08], [365.78, 388.49], [389.19, 421.11], [421.81, 439.06], [439.76, 463.16], [463.86, 486.09], [486.79, 509.88], [510.58, 522.94], [523.64, 549.27], [549.97, 573.49], [574.19, 595.24], [595.94, 622.0], [622.7, 647.73], [648.43, 675.65], [676.35, 715.4], [716.1, 745.81], [746.51, 772.21], [772.91, 797.18], [797.88, 826.24], [826.94, 853.87], [854.57, 888.24], [888.94, 909.56], [910.26, 928.16], [928.86, 956.78], [957.48, 984.57], [985.27, 1011.7], [1012.4, 1036.68], [1037.38, 1062.51], [1063.21, 1093.38], [1094.08, 1125.64], [1126.34, 1153.65], [1154.35, 1177.01], [1177.71, 1212.6], [1213.3, 1251.18], [1251.88, 1282.86], [1283.56, 1319.32], [1320.02, 1351.63], [1352.33, 1387.87], [1388.57, 1422.03], [1422.73, 1443.44], [1444.14, 1478.36], [1479.06, 1501.0], [1501.7, 1525.75], [1526.45, 1550.45], [1551.15, 1576.59], [1577.29, 1603.28], [1603.98, 1631.32], [1632.02, 1651.96], [1652.66, 1681.6], [1682.3, 1703.95], [1704.65, 1730.38], [1731.08, 1761.87], [1762.57, 1797.13], [1797.83, 1828.72], [1829.42, 1850.9], [1851.6, 1885.92]];
-let lastAnswer='',lastSeg=-1;
-/* نطق الإجابة: صوت عربي فصحى واضح من خدمة مجانية من غير مفاتيح ولا دفع،
-   ولو فشلت الخدمة أو مفيش نت، يرجع لصوت الموبايل على طول. */
-let arVoice=null;
-function pickArVoice(){
-  if(!('speechSynthesis' in window))return;
-  const voices=speechSynthesis.getVoices();
-  arVoice=voices.find(v=>/^ar([-_]|$)/i.test(v.lang)&&/SA/i.test(v.lang))
-        ||voices.find(v=>/^ar([-_]|$)/i.test(v.lang)&&!/EG/i.test(v.lang))
-        ||voices.find(v=>/^ar([-_]|$)/i.test(v.lang))||null;
-}
-if('speechSynthesis' in window){
-  pickArVoice();
-  speechSynthesis.onvoiceschanged=pickArVoice;
-}
-let ttsAudio=null,voiceUnlocked=false,speakSeq=0;
-function unlockVoice(){
-  if(voiceUnlocked)return;
-  voiceUnlocked=true;
-  /* فك قفل الصوت من دوسة المستخدم عشان الآيفون ما يمنعش الرد بعدين */
-  try{
-    if(!ttsAudio)ttsAudio=new Audio();
-    ttsAudio.muted=true;
-    ttsAudio.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
-    const pr=ttsAudio.play();
-    if(pr&&pr.catch)pr.catch(()=>{});
-  }catch(e){}
-  try{
-    if('speechSynthesis' in window){
-      const u=new SpeechSynthesisUtterance(' ');
-      u.volume=0;u.lang='ar-SA';
-      speechSynthesis.speak(u);
-    }
-  }catch(e){}
-}
-function stopSpeakAll(){
-  speakSeq++;
-  if(ttsAudio){try{ttsAudio.pause();ttsAudio.removeAttribute('src');ttsAudio.load()}catch(e){}}
-  if('speechSynthesis' in window){try{speechSynthesis.cancel()}catch(e){}}
-}
-/* تقطيع الإجابة حتت قصيرة عند حدود الجمل عشان خدمة الصوت تقبلها */
-function ttsChunks(text){
-  const parts=text.replace(/\s+/g,' ').trim().split(/(?<=[.!؟?])\s+/);
-  const chunks=[];let cur='';
-  for(const part of parts){
-    let p=part;
-    while(p.length>170){
-      let cut=p.lastIndexOf(' ',170);
-      if(cut<60)cut=170;
-      if(cur){chunks.push(cur);cur=''}
-      chunks.push(p.slice(0,cut).trim());
-      p=p.slice(cut).trim();
-    }
-    if(!p)continue;
-    if((cur+' '+p).trim().length<=170)cur=(cur+' '+p).trim();
-    else{if(cur)chunks.push(cur);cur=p}
-  }
-  if(cur)chunks.push(cur);
-  return chunks.length?chunks:[text];
-}
-function speakText(text,seg){
-  stopSpeakAll();
-  const seq=speakSeq;
-  /* الصوت المسجل بالفصحى أول اختيار: مقطع الإجابة نفسها من ملف واحد */
-  if(typeof seg==='number'&&ASK_SEG[seg]){
-    const range=ASK_SEG[seg];
-    try{
-      if(!ttsAudio)ttsAudio=new Audio();
-      ttsAudio.muted=false;
-      $('voiceState').textContent='البرنامج بيرد عليك بالصوت دلوقتي…';
-      let started=false,done=false;
-      const timer=setTimeout(()=>{if(!started&&!done){done=true;speakTextOnline(text,seq)}},12000);
-      const stopAtEnd=()=>{
-        if(done||seq!==speakSeq)return;
-        if(ttsAudio.currentTime>=range[1]-0.05){
-          done=true;clearTimeout(timer);
-          ttsAudio.pause();ttsAudio.ontimeupdate=null;
-          $('voiceState').textContent='خلص الرد. تقدر تسأل سؤال تاني بصوتك أو بالكتابة.';
-        }
-      };
-      const begin=()=>{
-        if(done||seq!==speakSeq)return;
-        try{ttsAudio.currentTime=range[0]}catch(e){}
-        const pr=ttsAudio.play();
-        if(pr&&pr.catch)pr.catch(()=>{if(!done){done=true;clearTimeout(timer);speakTextOnline(text,seq)}});
-      };
-      ttsAudio.onplaying=()=>{started=true;clearTimeout(timer)};
-      ttsAudio.ontimeupdate=stopAtEnd;
-      ttsAudio.onended=()=>{if(!done&&seq===speakSeq){done=true;$('voiceState').textContent='خلص الرد. تقدر تسأل سؤال تاني بصوتك أو بالكتابة.'}};
-      ttsAudio.onerror=()=>{if(!done){done=true;clearTimeout(timer);speakTextOnline(text,seq)}};
-      if(ttsAudio.src&&ttsAudio.src.indexOf(ASK_AUDIO_FILE)>-1&&ttsAudio.readyState>=1)begin();
-      else{
-        ttsAudio.src=ASK_AUDIO_FILE;
-        ttsAudio.onloadedmetadata=begin;
-        ttsAudio.load();
-      }
-      return;
-    }catch(e){/* نكمل للبديل اللي تحت */}
-  }
-  speakTextOnline(text,seq);
-}
-function speakTextOnline(text,seq){
-  const chunks=ttsChunks(text);
-  let i=0,fellBack=false;
-  $('voiceState').textContent='البرنامج بيرد عليك بالصوت دلوقتي…';
-  const fallback=()=>{
-    if(fellBack||seq!==speakSeq)return;
-    fellBack=true;
-    speakLocal(text,seq);
-  };
-  const next=()=>{
-    if(seq!==speakSeq)return;
-    if(i>=chunks.length){
-      $('voiceState').textContent='خلص الرد. تقدر تسأل سؤال تاني بصوتك أو بالكتابة.';
-      return;
-    }
-    const chunk=chunks[i++];
-    try{
-      if(!ttsAudio)ttsAudio=new Audio();
-      ttsAudio.muted=false;
-      let started=false;
-      const timer=setTimeout(()=>{if(!started)fallback()},9000);
-      ttsAudio.onplaying=()=>{started=true;clearTimeout(timer)};
-      ttsAudio.onended=()=>{clearTimeout(timer);next()};
-      ttsAudio.onerror=()=>{clearTimeout(timer);fallback()};
-      ttsAudio.src='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar-SA&q='+encodeURIComponent(chunk);
-      const pr=ttsAudio.play();
-      if(pr&&pr.catch)pr.catch(()=>{clearTimeout(timer);fallback()});
-    }catch(e){fallback()}
-  };
-  next();
-}
-/* صوت الموبايل احتياطي لو خدمة الصوت الفصحى فشلت أو مفيش نت */
-function speakLocal(text,seq){
-  if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance){
-    $('voiceState').textContent='الصوت ما اشتغلش على الجهاز ده، والإجابة مكتوبة قدامك. جرّب تفتح البرنامج من متصفح سفاري أو كروم.';
-    return;
-  }
-  pickArVoice();
-  try{speechSynthesis.cancel()}catch(e){}
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang=arVoice?arVoice.lang:'ar-SA';
-  if(arVoice)u.voice=arVoice;
-  u.rate=.95;u.pitch=1;u.volume=1;
-  let started=false;
-  u.onstart=()=>{started=true;$('voiceState').textContent='البرنامج بيرد عليك بصوت الموبايل دلوقتي…'};
-  u.onend=()=>{if(seq===speakSeq)$('voiceState').textContent='خلص الرد. تقدر تسأل سؤال تاني بصوتك أو بالكتابة.'};
-  u.onerror=e=>{
-    if(e.error==='interrupted'||e.error==='canceled')return;
-    $('voiceState').textContent='الصوت ما اشتغلش على الجهاز ده، والإجابة مكتوبة قدامك. دوس «اسمع الإجابة» وحاول تاني، واتأكد إن صوت الموبايل مش صامت.';
-  };
-  const keepAlive=setInterval(()=>{
-    if(!speechSynthesis.speaking&&!speechSynthesis.pending){clearInterval(keepAlive);return}
-    try{speechSynthesis.resume()}catch(e){}
-  },5000);
-  u.addEventListener('end',()=>clearInterval(keepAlive));
-  u.addEventListener('error',()=>clearInterval(keepAlive));
-  setTimeout(()=>{
-    if(seq!==speakSeq)return;
-    try{speechSynthesis.speak(u);speechSynthesis.resume()}catch(e){
-      $('voiceState').textContent='الصوت ما اشتغلش على الجهاز ده، والإجابة مكتوبة قدامك.';
-    }
-    setTimeout(()=>{
-      if(seq===speakSeq&&!started&&!speechSynthesis.speaking&&!speechSynthesis.pending){
-        $('voiceState').textContent='الصوت ما اشتغلش، والإجابة مكتوبة قدامك. دوس «اسمع الإجابة» وحاول تاني، واتأكد إن صوت الموبايل مش صامت وإنك فاتح البرنامج من سفاري أو كروم.';
-      }
-    },2500);
-  },60);
-}
+let lastAnswer='';
 /* فهم السؤال: توحيد الحروف وترجمة كلمات مصرية شائعة،
    عشان «إزاي أتوضى؟» تتفهم زي «كيف أتوضأ؟» */
 const DIALECT={'ازاي':'كيف','ازى':'كيف','ايه':'ما','امتى':'متى','ليه':'لماذا','عايز':'اريد','عاوز':'اريد','دلوقتي':'الان','كده':'هكذا','اوي':'جدا','علشان':'لاجل','عشان':'لاجل','فين':'اين','مين':'من','كام':'كم','مش':'لا','عليا':'علي','ليا':'لي','فيا':'في','بتاع':'','بتاعة':'','اعمل':'افعل','عمل':'فعل','اخد':'اخذ','ادي':'اعطي','اقول':'اقول','اجيب':'احضر','اروح':'اذهب','اجي':'اتي','اشوف':'ارى','اعرف':'اعرف','احسب':'احسب','اقرا':'اقرا','اسمع':'اسمع','ينفع':'يجوز','لازم':'يجب','مفروض':'يجب','نسيت':'نسي','شكيت':'شك','دخلت':'دخل','صليت':'صلى','توضيت':'توضا','اتوضيت':'توضا','صمت':'صام','فطرت':'افطر','جامع':'مسجد','الجامع':'المسجد','ربنا':'الله','عليه السلام':'','صلى الله عليه وسلم':''};
@@ -2404,9 +2225,9 @@ function askTitle(entry){
   const k=(entry.k[0]||'الإجابة').trim();
   return k.charAt(0).toUpperCase()+k.slice(1);
 }
-function answerAsk(speak){
+function answerAsk(){
   const q=$('askInput').value.trim();
-  if(!q){$('voiceState').textContent='قول سؤالك بصوتك أو اكتبه الأول.';return}
+  if(!q){$('askState').textContent='اكتب سؤالك الأول.';return}
   const nq=normAr(q);
   const qStems=nq.split(' ').map(stemAr);
   let best=null,bestScore=0,secondScore=0,bestIdx=-1;
@@ -2418,10 +2239,8 @@ function answerAsk(speak){
   let title='';
   if(best&&bestScore>=10){
     lastAnswer=best.a;
-    lastSeg=bestIdx<ASK_RECORDED_COUNT?bestIdx:-1;
     title=askTitle(best);
   }else{
-    lastSeg=ASK_UNKNOWN_SEG;
     title='لم أفهم سؤالك بعد';
     /* ما نخمنش إجابة بعيدة: نقول بصراحة ونقترح مواضيع نقدر نجاوب عنها */
     lastAnswer='عذرا، لم أفهم سؤالك فهما يكفي للإجابة عنه بدقة، ولا أريد أن أعطيك إجابة بعيدة عنه. جرّب تسأل بكلمات بسيطة عن موضوع واحد، مثل: كيف أتوضأ؟ أو ما حكم من نسي الوضوء في الصلاة؟ أو كم زكاة المال؟ أو ما أذكار الصباح؟ وإن كان سؤالك فتوى خاصة بحالتك، فاسأل دار الإفتاء المصرية أو عالما ثقة.';
@@ -2433,7 +2252,7 @@ function answerAsk(speak){
   p.style.cssText='font-size:1.08rem;line-height:2;white-space:pre-wrap';
   p.textContent=lastAnswer;
   const src=document.createElement('p');src.className='src';
-  src.textContent='المصدر مكتوب في آخر الإجابة. الصوت اختياري من زرار «اسمع الإجابة».';
+  src.textContent='المصدر مكتوب في آخر الإجابة.';
   const row=document.createElement('div');row.className='row';row.style.marginTop='10px';
   const copyBtn=document.createElement('button');copyBtn.className='soft';copyBtn.textContent='انسخ الإجابة';
   copyBtn.onclick=async()=>{
@@ -2441,113 +2260,20 @@ function answerAsk(speak){
     catch(e){copyBtn.textContent='النسخ مش متاح هنا'}
     setTimeout(()=>copyBtn.textContent='انسخ الإجابة',2500);
   };
-  const listenBtn=document.createElement('button');listenBtn.className='soft';listenBtn.textContent='🔊 اسمعها';
-  listenBtn.onclick=()=>{unlockVoice();speakText(lastAnswer,lastSeg)};
-  row.appendChild(copyBtn);row.appendChild(listenBtn);
   d.appendChild(h);d.appendChild(p);d.appendChild(src);d.appendChild(row);
   $('askAnswer').appendChild(d);
-  $('voiceState').textContent='الإجابة مكتوبة قدامك بمصدرها.';
-  if(speak)speakText(lastAnswer,lastSeg);
+  $('askState').textContent='الإجابة مكتوبة قدامك بمصدرها.';
 }
 /* أسئلة جاهزة بالدوس، تساعد اللي مش عارف يصيغ سؤاله */
 const ASK_CHIPS=['كيف أتوضأ؟','ما حكم من نسي الوضوء في الصلاة؟','كم زكاة المال؟','ما أذكار الصباح؟','كم ركعة صلاة الفجر؟','ما دعاء ليلة القدر؟','كيف أصلي التراويح؟','أنا مهموم، ماذا أقول؟'];
 ASK_CHIPS.forEach(q=>{
   const b=document.createElement('button');b.className='soft';b.textContent=q;
-  b.onclick=()=>{$('askInput').value=q;answerAsk(false)};
+  b.onclick=()=>{$('askInput').value=q;answerAsk()};
   $('askChips').appendChild(b);
 });
-/* الرد الأساسي كتابة، والصوت اختياري بس بدوسة «اسمع الإجابة» */
-$('askBtn').onclick=()=>answerAsk(false);
-$('askInput').addEventListener('keydown',e=>{if(e.key==='Enter')answerAsk(false)});
-$('speakAnswerBtn').onclick=()=>{unlockVoice();if(lastAnswer)speakText(lastAnswer,lastSeg);else answerAsk(true)};
-$('stopSpeakBtn').onclick=()=>{stopSpeakAll();$('voiceState').textContent='وقفنا الصوت.'};
-/* اسأل بصوتك: تعرّف على الكلام لو الجهاز يدعم.
-   ملحوظة مهمة: بعض الأجهزة، وخصوصًا البرنامج المثبت على شاشة الآيفون،
-   ما بتدعمش التعرف على الصوت جوه البرنامج؛ ساعتها بنقول للمستخدم بوضوح
-   يستخدم ميكروفون لوحة المفاتيح أو يكتب، والرد بيوصله بالصوت والكتابة. */
-const SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;
-let recognizer=null,listening=false;
-const VOICE_UNSUPPORTED='السؤال بالصوت مش مدعوم على الجهاز أو المتصفح ده. دوس علامة الميكروفون في لوحة المفاتيح وانت واقف في خانة السؤال واتكلم، أو اكتب سؤالك، والرد يوصلك مكتوبًا والصوت اختياري.';
-if(!SpeechRec){
-  $('voiceState').textContent=VOICE_UNSUPPORTED;
-}
-function startListening(lang,triedFallback){
-  recognizer=new SpeechRec();
-  recognizer.lang=lang;
-  recognizer.interimResults=true;
-  recognizer.continuous=true;
-  recognizer.maxAlternatives=1;
-  let finalText='',heardSomething=false,hadError=false,silenceTimer=null,stoppedByUser=false;
-  const armSilence=()=>{
-    clearTimeout(silenceTimer);
-    silenceTimer=setTimeout(()=>{try{recognizer.stop()}catch(e){}},6000);
-  };
-  recognizer.onstart=()=>{
-    listening=true;$('voiceAskBtn').classList.add('listening');
-    $('voiceAskBtn').textContent='⏹ وقّف واسأل';
-    $('voiceState').textContent='سامعك… اتكلم دلوقتي وقول سؤالك، ولما تخلص دوس «وقّف واسأل».';
-    armSilence();
-  };
-  recognizer.onresult=e=>{
-    let interim='';
-    for(let i=e.resultIndex;i<e.results.length;i++){
-      const t=e.results[i][0].transcript;
-      if(e.results[i].isFinal)finalText+=t;
-      else interim+=t;
-    }
-    const heard=(finalText+' '+interim).trim();
-    if(heard){
-      heardSomething=true;
-      $('askInput').value=heard;
-      $('voiceState').textContent='سامعك: '+heard;
-      armSilence();
-    }
-  };
-  recognizer.onerror=e=>{
-    hadError=true;
-    clearTimeout(silenceTimer);
-    if((e.error==='language-not-supported'||e.error==='service-not-allowed')&&!triedFallback){
-      hadError=false;
-      setTimeout(()=>startListening('ar',true),150);
-      return;
-    }
-    const msgs={
-      'not-allowed':'البرنامج مش مسموح له يستخدم الميكروفون. اسمح بالميكروفون من إعدادات المتصفح، أو دوس علامة الميكروفون في لوحة المفاتيح وانت واقف في خانة السؤال واتكلم.',
-      'service-not-allowed':'خدمة التعرف على الصوت مش متاحة على الجهاز ده. دوس علامة الميكروفون في لوحة المفاتيح وانت واقف في خانة السؤال واتكلم، أو اكتب سؤالك.',
-      'no-speech':'ما سمعتش حاجة. دوس «اسأل بصوتك» وحاول تاني واتكلم قريب من الموبايل، أو اكتب سؤالك.',
-      'audio-capture':'مش لاقي ميكروفون شغال على الجهاز. اتأكد إن مفيش سماعة أو حاجة قافلة الميكروفون، أو اكتب سؤالك.',
-      'network':'التعرف على الصوت محتاج نت. اتأكد من الاتصال وحاول تاني، أو اكتب سؤالك.',
-      'aborted':'وقفنا السؤال بالصوت. دوس «اسأل بصوتك» لو عاوز تحاول تاني.'
-    };
-    $('voiceState').textContent=msgs[e.error]||'حصلت مشكلة في السؤال بالصوت. حاول تاني، أو دوس علامة الميكروفون في لوحة المفاتيح واتكلم، أو اكتب سؤالك.';
-  };
-  recognizer.onend=()=>{
-    clearTimeout(silenceTimer);
-    listening=false;$('voiceAskBtn').classList.remove('listening');
-    $('voiceAskBtn').textContent='🎙 اسأل بصوتك';
-    if(hadError)return; /* رسالة الخطأ تفضل ظاهرة، وما نجاوبش على سؤال قديم */
-    const q=$('askInput').value.trim();
-    if(heardSomething&&q){
-      $('voiceState').textContent='سؤالك: '+q;
-      answerAsk(false);
-    }else if(!stoppedByUser){
-      $('voiceState').textContent='ما سمعتش سؤالك. دوس «اسأل بصوتك» وحاول تاني واتكلم قريب من الموبايل، أو دوس علامة الميكروفون في لوحة المفاتيح واتكلم، أو اكتب سؤالك.';
-    }
-  };
-  recognizer._stopByUser=()=>{stoppedByUser=true;try{recognizer.stop()}catch(e){}};
-  try{recognizer.start()}catch(e){
-    listening=false;
-    $('voiceState').textContent='مش قادر أبدأ السؤال بالصوت دلوقتي. دوس علامة الميكروفون في لوحة المفاتيح وانت واقف في خانة السؤال واتكلم، أو اكتب سؤالك.';
-  }
-}
-$('voiceAskBtn').onclick=()=>{
-  unlockVoice(); /* فك قفل صوت الرد من نفس الدوسة */
-  if(!SpeechRec){$('voiceState').textContent=VOICE_UNSUPPORTED;$('askInput').focus();return}
-  if(listening&&recognizer){recognizer._stopByUser();return}
-  stopSpeakAll();
-  $('askInput').value='';
-  startListening('ar-EG',false);
-};
+/* الرد كتابة بس */
+$('askBtn').onclick=()=>answerAsk();
+$('askInput').addEventListener('keydown',e=>{if(e.key==='Enter')answerAsk()});
 /* لغات العالم */
 const LANGS=[
  ["English","The Prophet Muhammad (peace be upon him) said: Actions are but by intentions. (Al-Bukhari 1, Muslim 1907)","A good word is charity. (Al-Bukhari 2989, Muslim 1009)"],
