@@ -1,4 +1,4 @@
-const CACHE = 'mishkat-app-v28';
+const CACHE = 'mishkat-app-v29';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/logo-transparent.png', 'adhan.mp3', 'adhan-minshawi.mp3', 'adhan-hussary.mp3'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -76,14 +76,16 @@ async function idbSet(key, val) {
     db.close();
   } catch (e) {}
 }
-async function checkDuePrayers() {
+async function checkDuePrayers(force) {
   const schedule = await idbGet('schedule');
-  if (!schedule || !Array.isArray(schedule.events)) return;
-  /* لو التنبيهات المجدولة شغالة، هي المسؤولة عن التوقيت بالظبط */
-  if (schedule.triggers) return;
+  if (!schedule || !Array.isArray(schedule.events)) return 0;
+  /* لو التنبيهات المجدولة شغالة، هي المسؤولة عن التوقيت بالظبط،
+     إلا لو جالنا Push فبنراجع الجدول بنفسنا ونعرض التنبيه المستحق. */
+  if (schedule.triggers && !force) return 0;
   const fired = (await idbGet('fired')) || {};
   const now = Date.now();
   let changed = false;
+  let shown = 0;
   for (const ev of schedule.events) {
     const url = './?adhan=' + ev.prayer + '&at=' + ev.at;
     if (ev.beforeAt && now >= ev.beforeAt && now < ev.at && !fired[ev.key + '-before']) {
@@ -94,7 +96,7 @@ async function checkDuePrayers() {
         icon: 'icons/icon-192.png', badge: 'icons/icon-192.png',
         tag: 'mishkat-sched-' + ev.key + '-before', vibrate: [300, 150, 300],
         data: { url: url }
-      }).catch(() => {});
+      }).then(() => { shown++; }).catch(() => {});
     }
     if ((schedule.alertAt || schedule.adhanAt) && now >= ev.at && now < ev.at + 15 * 60000 && !fired[ev.key + '-at']) {
       fired[ev.key + '-at'] = now; changed = true;
@@ -103,12 +105,13 @@ async function checkDuePrayers() {
         icon: 'icons/icon-192.png', badge: 'icons/icon-192.png',
         tag: 'mishkat-sched-' + ev.key + '-at', vibrate: [400, 200, 400, 200, 400],
         requireInteraction: true, data: { url: url }
-      }).catch(() => {});
+      }).then(() => { shown++; }).catch(() => {});
     }
   }
   /* تنضيف العلامات القديمة */
   Object.keys(fired).forEach(k => { if (now - fired[k] > 3 * 86400000) { delete fired[k]; changed = true; } });
   if (changed) await idbSet('fired', fired);
+  return shown;
 }
 self.addEventListener('message', e => {
   if (e.data && e.data.type === 'MISHKAT_SCHEDULE' && e.data.schedule) {
@@ -122,19 +125,38 @@ self.addEventListener('sync', e => {
   if (e.tag === 'mishkat-prayer-check') e.waitUntil(checkDuePrayers());
 });
 self.addEventListener('push', e => {
-  let title = 'المشكاة – ناجي البسيوني';
-  let body = 'تنبيه من تطبيق المشكاة';
-  let url = './';
-  try {
-    const data = e.data ? e.data.json() : null;
-    if (data) { title = data.title || title; body = data.body || body; url = data.url || url; }
-  } catch (err) {
-    try { body = e.data.text() || body; } catch (err2) {}
-  }
-  e.waitUntil(self.registration.showNotification(title, {
-    body: body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png',
-    tag: 'mishkat-push', vibrate: [300, 150, 300], data: { url: url }
-  }));
+  /* الخادم بيبعت Push من غير محتوى، وعامل الخدمة يقرأ جدول الصلوات
+     المحفوظ على الجهاز ويعرض التنبيه المستحق. لازم دايمًا نعرض تنبيه
+     ظاهر، لأن اشتراك Push معمول بشرط userVisibleOnly. */
+  e.waitUntil((async () => {
+    let title = '';
+    let body = '';
+    let url = './';
+    try {
+      const data = e.data ? e.data.json() : null;
+      if (data) { title = data.title || ''; body = data.body || ''; url = data.url || url; }
+    } catch (err) {
+      try { body = e.data ? e.data.text() : ''; } catch (err2) {}
+    }
+    if (title || body) {
+      await self.registration.showNotification(title || 'المشكاة – ناجي البسيوني', {
+        body: body || 'تنبيه من تطبيق المشكاة',
+        icon: 'icons/icon-192.png', badge: 'icons/icon-192.png',
+        tag: 'mishkat-push-' + Date.now(), vibrate: [300, 150, 300],
+        requireInteraction: true, data: { url: url }
+      });
+      return;
+    }
+    const shown = await checkDuePrayers(true);
+    if (!shown) {
+      await self.registration.showNotification('تنبيه صلاة من المشكاة', {
+        body: 'افتح المشكاة عشان تشوف الصلاة القادمة وتسمع الأذان، وجدّد جدول التنبيهات.',
+        icon: 'icons/icon-192.png', badge: 'icons/icon-192.png',
+        tag: 'mishkat-push-' + Date.now(), vibrate: [300, 150, 300],
+        requireInteraction: true, data: { url: './' }
+      });
+    }
+  })());
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();

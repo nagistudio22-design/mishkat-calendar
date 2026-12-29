@@ -306,9 +306,12 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
       </label>
     </div>
     <p class="src">المنشاوي هو الصوت الافتراضي، واختيارك بيتحفظ على موبايلك. مصدر التسجيلين: مجموعة «Adhans» المجانية على Internet Archive، وهي مدرجة كمان في مجموعة Kiwifu/adhan-mp3 المجانية لتطبيقات الصلاة الإسلامية.</p>
-    <p class="note"><strong>ملحوظة مهمة بصراحة:</strong> هنحاول نوصلّك التنبيه والتطبيق مقفول على قد ما متصفح موبايلك يسمح: لو المتصفح بيدعم التنبيهات المجدولة أو المزامنة في الخلفية، تنبيه قبل الأذان وتنبيه مع الأذان بالظبط ممكن يوصلوك والتطبيق مقفول، بشرط تثبيت التطبيق على الشاشة الرئيسية والسماح بالتنبيهات. لكن الأذان الكامل بصوت المؤذن ما يقدرش يشتغل لوحده والتطبيق مقفول، لأن المتصفحات بتمنع تشغيل الصوت في الخلفية؛ التنبيه هيوصلك بصوت الموبايل واهتزازه، ودوس عليه هيفتح التطبيق ويسمّعك الأذان. ولو متصفحك مش بيدعم ده، خصوصًا على آيفون، التنبيه والأذان بيشتغلوا والتطبيق مفتوح والصوت مش على الصامت. الحل المضمون مية في المية للأذان والتطبيق مقفول هو تطبيق رسمي من متجر التطبيقات.</p>
-    <button id="enableNotify">فعّل التنبيهات</button>
-    <span class="note" id="notifyState"></span>
+    <p class="note"><strong>تنبيه والتليفون مقفول بصراحة:</strong> المتصفح لوحده ما يقدرش يصحى في وقت الصلاة بالظبط، ولا يشغّل الأذان الكامل في الخلفية. الحل المجاني هو تنبيهات Push: ثبّت المشكاة على الشاشة الرئيسية، وافتحها من أيقونتها، ودوس «فعّل تنبيهات التليفون المقفول» واسمح بالتنبيهات، ولازم يكون فيه نت وقت التنبيه. هيوصلك تنبيه بصوت الموبايل واهتزازه قبل الأذان ومع الأذان، ودوس عليه هيفتح المشكاة ويسمّعك الأذان. وكمان تقدر تنزّل «تنبيهات التقويم» 60 يوم وتضيفها لتقويم موبايلك؛ دي بتنبه والتليفون مقفول حتى من غير نت بعد إضافتها، لكن بصوت التقويم مش بصوت المؤذن، ولازم تتجدد قبل ما الـ60 يوم يخلصوا.</p>
+    <div class="row">
+      <button id="enableNotify">فعّل تنبيهات التليفون المقفول</button>
+      <button class="gold" id="downloadCalendarAlerts">نزّل تنبيهات التقويم 60 يوم</button>
+    </div>
+    <p class="note" id="notifyState"></p>
   </div>
 </section>
 <!-- التقويم -->
@@ -1157,21 +1160,28 @@ function playAdhan(){applyAdhanVoice();const a=$('adhanAudio');a.muted=false;a.c
 const triggersSupported=()=>('Notification' in window)&&('showTrigger' in Notification.prototype)&&(typeof TimestampTrigger!=='undefined');
 function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open('mishkat-alerts',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 async function idbSet(key,val){try{const db=await idbOpen();await new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(val,key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close()}catch(e){}}
-async function buildAlertEvents(){
+async function buildAlertEvents(days){
+  days=Math.max(2,Math.min(90,days||2));
   const events=[];const now=Date.now();const before=+$('alertBefore').value;
   const sel=selectionKey(),tz=currentCity().tz,base=cityTodayParts();
-  for(let add=0;add<=1;add++){
-    const p=addDaysYMD(base,add);
-    let times=null;
-    try{
-      times=add===0&&todayTimes&&todayTimesKey===sel+'-'+ymdKey(p)?todayTimes
-        :add===1&&tomorrowTimes&&todayTimesKey===sel+'-'+ymdKey(base)?tomorrowTimes
-        :await fetchTimesParts(p);
-    }catch(e){continue}
-    if(!times||sel!==selectionKey())continue;
-    PRAYERS.forEach(([k,ar])=>{if(k==='Sunrise'||!times[k])return;
-      const at=zonedTimestamp(p,times[k],tz);
-      if(at>now-90000)events.push({key:sel+'-'+ymdKey(p)+'-'+k,prayer:k,ar:ar,at:at,beforeAt:before?at-before*60000:0,before:before});
+  const dayParts=Array.from({length:days},(_,add)=>addDaysYMD(base,add));
+  for(let start=0;start<dayParts.length;start+=10){
+    const batch=await Promise.all(dayParts.slice(start,start+10).map(async(p,offset)=>{
+      const add=start+offset;
+      try{
+        const times=add===0&&todayTimes&&todayTimesKey===sel+'-'+ymdKey(p)?todayTimes
+          :add===1&&tomorrowTimes&&todayTimesKey===sel+'-'+ymdKey(base)?tomorrowTimes
+          :await fetchTimesParts(p);
+        return {p:p,times:times};
+      }catch(e){return {p:p,times:null}}
+    }));
+    if(sel!==selectionKey())break;
+    batch.forEach(({p,times})=>{
+      if(!times)return;
+      PRAYERS.forEach(([k,ar])=>{if(k==='Sunrise'||!times[k])return;
+        const at=zonedTimestamp(p,times[k],tz);
+        if(at>now-90000)events.push({key:sel+'-'+ymdKey(p)+'-'+k,prayer:k,ar:ar,at:at,beforeAt:before?at-before*60000:0,before:before});
+      });
     });
   }
   return events.sort((a,b)=>a.at-b.at);
@@ -1181,7 +1191,7 @@ async function syncAlertSchedule(){
   if(alertSyncBusy)return;alertSyncBusy=true;
   const sel=selectionKey();
   try{
-    const events=await buildAlertEvents();
+    const events=await buildAlertEvents(14);
     if(sel!==selectionKey()){alertSyncBusy=false;return syncAlertSchedule()}
     const place=currentCity();
     const schedule={updated:Date.now(),city:place.name+'، '+place.country,country:place.country,timezone:place.tz,alertBefore:+$('alertBefore').value,adhanAt:$('adhanAt').checked,alertAt:$('alertAt').checked,voice:$('adhanVoice').value,triggers:triggersSupported(),events:events};
@@ -1189,6 +1199,7 @@ async function syncAlertSchedule(){
     if(!('serviceWorker' in navigator))return;
     const reg=await navigator.serviceWorker.ready;
     if(reg.active)reg.active.postMessage({type:'MISHKAT_SCHEDULE',schedule:schedule});
+    syncPushSchedule(schedule).catch(()=>{});
     /* مزامنة دورية في الخلفية لو المتصفح سمح */
     try{
       if('periodicSync' in reg){
@@ -1215,12 +1226,170 @@ async function syncAlertSchedule(){
     }
   }catch(e){}finally{alertSyncBusy=false}
 }
+function isStandaloneApp(){
+  return window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+}
 function alertSupportText(){
-  if(!('Notification' in window))return 'المتصفح ده مش بيدعم التنبيهات، بس الأذان هيشتغل والتطبيق مفتوح.';
-  if(Notification.permission!=='granted')return 'التنبيهات مش مفعّلة، والأذان هيشتغل والتطبيق مفتوح.';
-  return triggersSupported()
-    ?'التنبيهات مفعّلة، ومتصفحك بيدعم التنبيهات المجدولة: التنبيه قبل الأذان ومع الأذان بالظبط ممكن يوصلك والتطبيق مقفول، ودوس على التنبيه عشان تسمع الأذان الكامل.'
-    :'التنبيهات مفعّلة. متصفحك مش بيدعم التنبيهات المجدولة، فهنحاول بالمزامنة في الخلفية لو متاحة، لكن التنبيه والأذان المضمونين والتطبيق مفتوح، خصوصًا على آيفون.';
+  if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)){
+    return /iPhone|iPad|iPod/.test(navigator.userAgent)&&!isStandaloneApp()
+      ?'على الآيفون لازم تثبّت المشكاة على الشاشة الرئيسية الأول، وتفتحها من أيقونتها، وبعدين تدوس تفعيل التنبيهات. أو نزّل تنبيهات التقويم دلوقتي.'
+      :'المتصفح ده مش بيدعم تنبيهات Push، لكن تقدر تنزّل تنبيهات التقويم 60 يوم، والأذان هيشتغل والتطبيق مفتوح.';
+  }
+  if(Notification.permission!=='granted')return 'التنبيهات لسه مش مفعّلة. دوس «فعّل تنبيهات التليفون المقفول» واسمح بالتنبيهات.';
+  if(!PUSH_API)return 'إذن التنبيهات جاهز، وخدمة Push المجانية لسه بتتجهز. لحد ما تشتغل، نزّل تنبيهات التقويم 60 يوم عشان التنبيه يوصلك والتليفون مقفول.';
+  return 'تنبيهات التليفون المقفول مفعّلة. هيوصلك تنبيه قبل الأذان ومع الأذان لو فيه نت، ودوس عليه عشان تسمع الأذان الكامل. افتح المشكاة مرة كل أسبوع على الأقل عشان جدول التنبيهات يتجدد.';
+}
+/* ===== تنبيهات Push المجانية والتليفون مقفول =====
+   بعد نشر خادم Cloudflare Worker المجاني، حط رابطه هنا بس.
+   المفتاح العام بييجي من الخادم نفسه، والمفتاح الخاص ما يتحطش هنا أبدًا. */
+const PUSH_API='';
+function urlBase64ToUint8Array(base64){
+  const padding='='.repeat((4-base64.length%4)%4);
+  const raw=atob((base64+padding).replace(/-/g,'+').replace(/_/g,'/'));
+  return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
+function pushIdentity(){
+  let id=localStorage.getItem('mishkat-push-device');
+  let token=localStorage.getItem('mishkat-push-token');
+  if(!id||!token){
+    const bytes=new Uint8Array(24);crypto.getRandomValues(bytes);
+    token=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+    id='dev-'+token.slice(0,20);
+    localStorage.setItem('mishkat-push-device',id);
+    localStorage.setItem('mishkat-push-token',token);
+  }
+  return {deviceId:id,token:token};
+}
+async function pushApi(path,body){
+  if(!PUSH_API)throw new Error('push-not-configured');
+  const res=await fetch(PUSH_API.replace(/\/$/,'')+path,{
+    method:body?'POST':'GET',
+    headers:body?{'Content-Type':'application/json'}:undefined,
+    body:body?JSON.stringify(body):undefined
+  });
+  if(!res.ok)throw new Error('push-api-'+res.status);
+  return res.json().catch(()=>({}));
+}
+async function syncPushSchedule(schedule){
+  if(!PUSH_API||!('serviceWorker' in navigator)||!('PushManager' in window))return false;
+  if(!localStorage.getItem('mishkat-push-device'))return false;
+  const reg=await navigator.serviceWorker.ready;
+  const sub=await reg.pushManager.getSubscription();
+  if(!sub)return false;
+  const ident=pushIdentity();
+  await pushApi('/schedule',{deviceId:ident.deviceId,token:ident.token,subscription:sub.toJSON(),schedule:schedule});
+  return true;
+}
+async function enablePushAlerts(){
+  const state=$('notifyState');
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!isStandaloneApp()){
+    state.textContent='على الآيفون: دوس مشاركة، وبعدين «إضافة إلى الشاشة الرئيسية»، وافتح المشكاة من أيقونتها، وبعدين دوس تفعيل التنبيهات من جوه التطبيق.';
+    return;
+  }
+  if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)){
+    state.textContent=alertSupportText();return;
+  }
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted'){
+    state.textContent='التنبيهات اترفضت. فعّلها من إعدادات الموبايل لتنبيهات المشكاة، أو نزّل تنبيهات التقويم.';
+    return;
+  }
+  await syncAlertSchedule();
+  if(!PUSH_API){state.textContent=alertSupportText();return}
+  try{
+    state.textContent='بنفعّل تنبيهات التليفون المقفول…';
+    const cfg=await pushApi('/config');
+    if(!cfg.vapidPublicKey)throw new Error('missing-vapid');
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub){
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(cfg.vapidPublicKey)});
+    }
+    const events=await buildAlertEvents(14);
+    const place=currentCity();
+    const schedule={updated:Date.now(),city:place.name+'، '+place.country,country:place.country,timezone:place.tz,alertBefore:+$('alertBefore').value,adhanAt:$('adhanAt').checked,alertAt:$('alertAt').checked,voice:$('adhanVoice').value,triggers:false,events:events};
+    await idbSet('schedule',schedule);
+    if(reg.active)reg.active.postMessage({type:'MISHKAT_SCHEDULE',schedule:schedule});
+    const ident=pushIdentity();
+    await pushApi('/subscribe',{deviceId:ident.deviceId,token:ident.token,subscription:sub.toJSON(),schedule:schedule});
+    state.textContent=alertSupportText();
+  }catch(e){
+    state.textContent='ما قدرناش نكمل تفعيل Push دلوقتي. اتأكد من النت وجرّب تاني، أو نزّل تنبيهات التقويم 60 يوم.';
+  }
+}
+/* ===== تنبيهات التقويم: حل احتياطي يشتغل والتليفون مقفول من غير نت ===== */
+function icsEscape(text){
+  return String(text||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
+}
+function icsDate(ts){
+  return new Date(ts).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
+}
+function icsFold(line){
+  const enc=new TextEncoder();let out='',cur='';
+  for(const ch of line){
+    if(enc.encode(cur+ch).length>72){out+=cur+'\r\n ';cur=ch}else cur+=ch;
+  }
+  return out+cur;
+}
+async function downloadCalendarAlerts(){
+  const state=$('notifyState');
+  const before=+$('alertBefore').value;
+  const atTime=$('alertAt').checked||$('adhanAt').checked;
+  if(!before&&!atTime){
+    state.textContent='فعّل تنبيه قبل الأذان أو تنبيه مع الأذان الأول، وبعدين نزّل تنبيهات التقويم.';
+    return;
+  }
+  try{
+    state.textContent='بنجهز تنبيهات التقويم 60 يوم…';
+    const events=(await buildAlertEvents(60)).filter(ev=>ev.at>Date.now());
+    if(!events.length)throw new Error('no-events');
+    const place=currentCity();
+    const appUrl=new URL('./',location.href).href;
+    const lines=[
+      'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AlMishkat//Prayer Alerts//AR',
+      'CALSCALE:GREGORIAN','METHOD:PUBLISH',
+      'X-WR-CALNAME:'+icsEscape('تنبيهات صلاة المشكاة – '+place.name),
+      'X-WR-TIMEZONE:'+place.tz
+    ];
+    const stamp=icsDate(Date.now());
+    events.forEach(ev=>{
+      lines.push('BEGIN:VEVENT');
+      lines.push('UID:mishkat-'+ev.key+'@nagistudio22-design.github.io');
+      lines.push('DTSTAMP:'+stamp);
+      lines.push('DTSTART:'+icsDate(ev.at));
+      lines.push('DTEND:'+icsDate(ev.at+10*60000));
+      lines.push('SUMMARY:'+icsEscape('صلاة '+ev.ar+' – المشكاة'));
+      lines.push('DESCRIPTION:'+icsEscape('حان وقت صلاة '+ev.ar+' في '+place.name+'، '+place.country+'. افتح المشكاة عشان تسمع الأذان: '+appUrl));
+      lines.push('URL:'+appUrl);
+      if(before){
+        lines.push('BEGIN:VALARM','ACTION:DISPLAY',
+          'DESCRIPTION:'+icsEscape('باقي '+before+' دقيقة على صلاة '+ev.ar+'، استعد للوضوء والصلاة'),
+          'TRIGGER:-PT'+before+'M','END:VALARM');
+      }
+      if(atTime){
+        lines.push('BEGIN:VALARM','ACTION:DISPLAY',
+          'DESCRIPTION:'+icsEscape('حان وقت صلاة '+ev.ar+' دلوقتي'),
+          'TRIGGER:PT0M','END:VALARM');
+      }
+      lines.push('END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    const content=lines.map(icsFold).join('\r\n')+'\r\n';
+    const blob=new Blob([content],{type:'text/calendar;charset=utf-8'});
+    const file=new File([blob],'mishkat-prayer-alerts-60-days.ics',{type:'text/calendar'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:'تنبيهات صلاة المشكاة'});
+    }else{
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+    }
+    state.textContent='نزل ملف تنبيهات التقويم 60 يوم. افتحه وضيف كل الأحداث لتقويمك، واتأكد إن تنبيهات التقويم مسموحة ومش على الصامت. جدّد الملف قبل ما الـ60 يوم يخلصوا.';
+  }catch(e){
+    if(e&&e.name==='AbortError'){state.textContent='اتلغى إرسال ملف التقويم.';return}
+    state.textContent='ما قدرناش نجهز ملف التقويم دلوقتي. اتأكد من النت وجرّب تاني.';
+  }
 }
 /* تهيئة الصوت بأول لمسة عشان الأذان يشتغل من غير ما المتصفح يمنعه */
 let audioPrimed=false;
@@ -1287,13 +1456,9 @@ $('adhanAudio').onended=()=>$('testAdhan').textContent='اسمع الأذان';
 $('prevMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCal()};
 $('nextMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCal()};
 $('goToday').onclick=()=>{const p=cityTodayParts();selected=new Date(p.y,p.m-1,p.d);viewDate=new Date(p.y,p.m-1,1);renderCal();showDay(selected)};
-$('enableNotify').onclick=async()=>{
-  if(!('Notification' in window)){$('notifyState').textContent=alertSupportText();return}
-  const p=await Notification.requestPermission();
-  if(p==='granted')await syncAlertSchedule();
-  $('notifyState').textContent=alertSupportText();
-};
-if('Notification' in window&&Notification.permission==='granted')$('notifyState').textContent=alertSupportText();
+$('enableNotify').onclick=()=>enablePushAlerts();
+$('downloadCalendarAlerts').onclick=()=>downloadCalendarAlerts();
+$('notifyState').textContent=alertSupportText();
 /* الأذكار */
 let adhkarMode=tzParts(new Date(),currentCity().tz).h<12?'morning':'evening';
 function renderAdhkar(){
