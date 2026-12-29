@@ -421,6 +421,8 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
           <option value="husary">الشيخ محمود خليل الحصري</option>
           <option value="alafasy">الشيخ مشاري راشد العفاسي</option>
           <option value="amer">الشيخ أحمد محمد عامر</option>
+          <option value="abdulbasit">الشيخ عبد الباسط عبد الصمد</option>
+          <option value="yasser">الشيخ ياسر الدوسري</option>
         </select>
       </label>
     </div>
@@ -457,7 +459,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
     <p class="note">اختار السورة والقارئ ورقم الآية وعدد التكرار من مرة واحدة ل15 مرة، ودوس احفظ بالتكرار. التكرار بيشتغل بصوت القارئ اللي اخترته، وبيحتاج نت أول مرة.</p>
     <p class="note" id="quranState"></p>
     <div id="ayahs"></div>
-    <p class="src">المصدر: شبكة الإسلام Islamic Network وAlQuran Cloud، النص بالرسم العثماني من غير أي تغيير، والتفسير: التفسير الميسر. التلاوة بتتبث من مصدرها للاستخدام الشخصي والتعليمي المجاني، وحقوق التسجيل لأصحابها. تلاوة الشيخ أحمد محمد عامر وتوقيتات آياتها من mp3quran.net، وهو بيقول إن أي حد يقدر ينسخ ويستخدم مواده.</p>
+    <p class="src">المصدر: شبكة الإسلام Islamic Network وAlQuran Cloud، النص بالرسم العثماني من غير أي تغيير، والتفسير: التفسير الميسر. التلاوة بتتبث من مصدرها للاستخدام الشخصي والتعليمي المجاني، وحقوق التسجيل لأصحابها. تلاوة الشيخ أحمد محمد عامر وتوقيتات آياتها من mp3quran.net، وهو بيقول إن أي حد يقدر ينسخ ويستخدم مواده.</p><div class="card"><h3>ركن ابتهالات الشيخ نصر الدين طوبار</h3><p class="note">مجموعة ابتهالات وتواشيح بصوت الشيخ نصر الدين طوبار، بتشتغل من النت.</p><audio id="tobarAudio" controls style="width:100%"></audio><div id="tobarList"></div><p class="src">المصدر: مجموعة «ابتهالات وتواشيح الشيخ نصر الدين طوبار» على Internet Archive، وحقوق التسجيل لأصحابها.</p></div>
   </div>
   <div class="card">
     <h2>الختمة ورفيق الختمة</h2>
@@ -1813,7 +1815,9 @@ const RECITERS={
   minshawi:{edition:'ar.minshawi',name:'الشيخ محمد صديق المنشاوي',fullSurah:false},
   husary:{edition:'ar.husary',name:'الشيخ محمود خليل الحصري',fullSurah:false},
   alafasy:{edition:'ar.alafasy',name:'الشيخ مشاري راشد العفاسي',fullSurah:true},
-  amer:{name:'الشيخ أحمد محمد عامر',fullSurah:true,surahBase:'https://cdn.mp3quran.net/audio/ahmad-amer/r1/',timings:'ahmad-amer/r1'}
+  amer:{name:'الشيخ أحمد محمد عامر',fullSurah:true,surahBase:'https://cdn.mp3quran.net/audio/ahmad-amer/r1/',timings:'ahmad-amer/r1'},
+  abdulbasit:{edition:'ar.abdulbasitmurattal',name:'الشيخ عبد الباسط عبد الصمد',fullSurah:false},
+  yasser:{name:'الشيخ ياسر الدوسري',fullSurah:true,surahBase:'https://cdn.mp3quran.net/audio/yasser-dosari/r1/',timings:'yasser-dosari/r1'}
 };
 /* عدد آيات كل سورة بالترتيب، لحساب رقم الآية العام في ملفات التلاوة آية آية */
 const AYAH_COUNTS=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
@@ -2055,6 +2059,15 @@ $('playMemorize').onclick=async()=>{
 };
 $('memRepeat').value=localStorage.getItem('mishkat-mem-repeat')||'10';
 if(!/^(?:[1-9]|1[0-5])$/.test($('memRepeat').value))$('memRepeat').value='10';
+
+/* ركن طوبار */
+fetch('https://archive.org/metadata/ibtihalat-nasr-el-din-tobar').then(r=>r.json()).then(d=>{
+ const files=(d.files||[]).filter(f=>/\.mp3$/i.test(f.name));
+ const list=document.getElementById('tobarList'); if(!list)return;
+ files.slice(0,60).forEach(f=>{const b=document.createElement('button');b.className='soft';b.style.margin='4px';b.textContent=(f.title||f.name.replace(/\.mp3$/i,''));b.onclick=()=>{const a=document.getElementById('tobarAudio');a.src='https://archive.org/download/ibtihalat-nasr-el-din-tobar/'+encodeURIComponent(f.name);a.play();};list.appendChild(b);});
+ if(!files.length)list.textContent='مش قادر أجيب قائمة الابتهالات دلوقتي، اتأكد من النت.';
+}).catch(()=>{const l=document.getElementById('tobarList');if(l)l.textContent='مش قادر أجيب قائمة الابتهالات دلوقتي، اتأكد من النت.';});
+
 $('stopSurah').onclick=()=>stopRecitation('أوقفت التلاوة.');
 /* الختمة */
 function paintKhatma(){
