@@ -6,7 +6,7 @@
 <title>المشكاة – ناجي البسيوني</title>
 <meta name="description" content="تطبيق المشكاة الإسلامي: مواقيت صلاة وتقويم هجري وأذكار وسبحة وبطاقة اليوم – الأستاذ ناجي البسيوني">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#073b3a">
+<meta name="theme-color" content="#071a33">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="المشكاة">
@@ -184,10 +184,41 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
 .placeRow label{flex:1 1 220px;font-weight:700;color:var(--teal)}
 .placeRow select{width:100%;margin-top:6px}
 @media(max-width:480px){.grid{grid-template-columns:repeat(2,1fr)}header h1{font-size:28px}.verse{font-size:24px}}
+
+/* ===== شكل كحلي ليلي مخملي ودهبي قريب من رفيق بهوية المشكاة ===== */
+body.velvet.navy{background:radial-gradient(ellipse at 18% 0%,rgba(255,215,130,.30),transparent 52%),radial-gradient(ellipse at 88% 12%,rgba(38,92,160,.55),transparent 60%),repeating-linear-gradient(115deg,rgba(255,255,255,.045) 0 2px,transparent 2px 5px),repeating-linear-gradient(25deg,rgba(0,0,0,.14) 0 1px,transparent 1px 4px),linear-gradient(165deg,#071a33,#0b2a4d 48%,#051426)}
+body.velvet.navy header{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% -25%,rgba(255,225,150,.50),transparent 62%),repeating-linear-gradient(115deg,rgba(255,255,255,.06) 0 2px,transparent 2px 5px),linear-gradient(160deg,#0b2a4d,#123a66 55%,#071a33);border-bottom:4px solid #c9a227;border-radius:0 0 46% 46%/0 0 34px 34px;box-shadow:inset 0 -22px 34px rgba(0,0,0,.45),inset 0 0 0 2px rgba(230,200,90,.35)}
+body.velvet.navy nav.tabs{background:linear-gradient(180deg,#0d2f55,#071a33)}
+body.velvet.navy .card{background:radial-gradient(ellipse at 14% 0%,rgba(255,230,160,.34),transparent 55%),repeating-linear-gradient(115deg,rgba(11,42,77,.05) 0 2px,transparent 2px 5px),linear-gradient(160deg,#fffdf4,#f6ecd4);border:1.5px solid #d9bd6a;border-radius:24px}
+body.velvet.navy .hadith-card,body.velvet.navy #page-sira details.sira-card,body.velvet.navy #page-learn details.learn-card{background:radial-gradient(ellipse at 18% 0%,rgba(255,225,150,.42),transparent 55%),radial-gradient(ellipse at 88% 12%,rgba(38,92,160,.55),transparent 60%),repeating-linear-gradient(115deg,rgba(255,255,255,.055) 0 2px,transparent 2px 5px),linear-gradient(160deg,#123a66,#0b2a4d 52%,#051426)}
+body.velvet.navy .verse,body.velvet.navy #nextPrayer{background:radial-gradient(ellipse at 50% 0%,rgba(255,225,150,.5),transparent 65%),linear-gradient(160deg,#123a66,#071a33)}
+.header-decor{position:absolute;inset:0;pointer-events:none}
+.header-decor .lantern{position:absolute;top:0;width:34px;height:64px;color:#e6c85a;filter:drop-shadow(0 0 10px rgba(255,205,90,.75))}
+.header-decor .lantern.r{right:16px}.header-decor .lantern.l{left:16px}
+.header-decor .crescent{position:absolute;top:14px;left:64px;font-size:30px;color:#f4dc8a;text-shadow:0 0 14px rgba(255,205,90,.9)}
+.header-decor .arch{position:absolute;inset:10px 10px -30px;border:2px solid rgba(230,200,90,.55);border-bottom:0;border-radius:160px 160px 0 0}
+.sec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.sec-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px 12px;border-radius:20px;border:1.5px solid #d9bd6a;color:#ffe9a8;font-size:16px;font-weight:900;background:radial-gradient(ellipse at 50% 0%,rgba(255,225,150,.38),transparent 60%),repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 5px),linear-gradient(160deg,#123a66,#071a33);box-shadow:inset 0 2px 3px rgba(255,255,255,.4),inset 0 -6px 10px rgba(0,0,0,.4),0 6px 0 #6f570e,0 14px 20px rgba(0,0,0,.35);transform:translateY(-3px)}
+.sec-tile .ic{font-size:32px;line-height:1.2;color:#f4dc8a;text-shadow:0 0 12px rgba(255,205,90,.8)}
+.sec-tile:active{transform:translateY(3px)}
+@media(max-width:480px){.sec-grid{grid-template-columns:repeat(3,1fr)}.sec-tile{font-size:14px}.sec-tile .ic{font-size:27px}}
+.newlist .item{background:var(--soft);border:1.5px solid rgba(201,162,39,.55);border-radius:16px;padding:12px 14px;margin:10px 0}
+.newlist .item h3{margin:0 0 4px}
+textarea{font:inherit;font-size:18px;border-radius:12px;border:2px solid var(--teal2);padding:10px 14px;width:100%;background:#fff;color:var(--ink)}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.statgrid .st{background:var(--soft);border:1.5px solid rgba(201,162,39,.6);border-radius:16px;padding:12px 4px}
+.statgrid .st b{display:block;font-size:28px;color:var(--teal)}
+.namegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.namecell{background:linear-gradient(160deg,#123a66,#071a33);color:#fff8e1;border:1.5px solid #d9bd6a;border-radius:16px;padding:12px 8px;text-align:center;box-shadow:0 5px 0 #6f570e,0 10px 16px rgba(0,0,0,.3)}
+.namecell b{display:block;font-family:'Amiri',serif;font-size:24px;color:#ffe9a8}
+.namecell span{font-size:14px;line-height:1.6}
+@media(max-width:480px){.namegrid{grid-template-columns:repeat(2,1fr)}}
+.diff-ok{color:#1e7a43;font-weight:900}.diff-bad{color:#b03a2e;font-weight:900}
 </style>
 </head>
 <body class="velvet">
 <header>
+  <div class="header-decor"><div class="arch"></div><svg class="lantern r" viewBox="0 0 40 80" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 0v12"/><path d="M12 16h16l3 10-3 34H12L9 26z"/><path d="M12 60h16l-3 8H15z"/><circle cx="20" cy="40" r="7" fill="currentColor" stroke="none" opacity=".85"/><path d="M20 68v8"/></svg><svg class="lantern l" viewBox="0 0 40 80" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 0v12"/><path d="M12 16h16l3 10-3 34H12L9 26z"/><path d="M12 60h16l-3 8H15z"/><circle cx="20" cy="40" r="7" fill="currentColor" stroke="none" opacity=".85"/><path d="M20 68v8"/></svg><div class="crescent">☾</div></div>
   <img src="icons/logo-transparent.png" alt="شعار المشكاة">
   <h1>المشكاة</h1>
   <p>الأستاذ ناجي البسيوني</p>
@@ -211,6 +242,25 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
   <button data-page="challenge">تحدي 40 يوم</button>
   <button data-page="gift">هدية وصدقة</button>
   <button data-page="ask">اسأل المشكاة</button>
+  <button data-page="mosque">أقرب مسجد</button>
+  <button data-page="hajj">الحج والعمرة</button>
+  <button data-page="radio">الإذاعة والبث</button>
+  <button data-page="muhasaba">المحاسبة اليومية</button>
+  <button data-page="prayerlog">قيد الصلاة</button>
+  <button data-page="adab">آداب المسلم</button>
+  <button data-page="hadithlib">مكتبة الحديث</button>
+  <button data-page="stories">حكايات الصحابة والأنبياء</button>
+  <button data-page="tasmee">التسميع</button>
+  <button data-page="mutashabihat">الآيات المتشابهة</button>
+  <button data-page="mushaf">طبعات المصحف</button>
+  <button data-page="istikhara">الاستخارة</button>
+  <button data-page="ruqyah">الرقية الشرعية</button>
+  <button data-page="asma">أسماء الله الحسنى</button>
+  <button data-page="diary">المفكرة</button>
+  <button data-page="favorites">المفضلة</button>
+  <button data-page="challenges">التحديات</button>
+  <button data-page="hikam">الحكم والأقوال</button>
+  <button data-page="backup">نسخة احتياطية</button>
   <button data-page="langs">بلغات العالم</button>
 </nav>
 <main>
@@ -223,6 +273,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
     <div class="grid" id="prayersHome"></div>
     <p class="note" id="ramadanLine"></p>
   </div>
+<div class="card"><h2>أقسام المشكاة</h2><div class="sec-grid"><button class="sec-tile" data-goto="prayer"><span class="ic">🕌</span>مواقيت الصلاة</button><button class="sec-tile" data-goto="quran"><span class="ic">📖</span>المصحف والتلاوة</button><button class="sec-tile" data-goto="adhkar"><span class="ic">📿</span>الأذكار</button><button class="sec-tile" data-goto="mosque"><span class="ic">📍</span>أقرب مسجد</button><button class="sec-tile" data-goto="radio"><span class="ic">📻</span>الإذاعة والبث</button><button class="sec-tile" data-goto="hadithlib"><span class="ic">📚</span>مكتبة الحديث</button><button class="sec-tile" data-goto="stories"><span class="ic">🌙</span>حكايات الصحابة</button><button class="sec-tile" data-goto="hajj"><span class="ic">🕋</span>الحج والعمرة</button><button class="sec-tile" data-goto="asma"><span class="ic">✨</span>أسماء الله الحسنى</button><button class="sec-tile" data-goto="tasmee"><span class="ic">🎙</span>التسميع</button><button class="sec-tile" data-goto="muhasaba"><span class="ic">✅</span>المحاسبة اليومية</button><button class="sec-tile" data-goto="qibla"><span class="ic">🧭</span>القبلة</button></div></div>
   <div class="card">
     <h2>آية اليوم وإعرابها</h2>
     <div class="verse" id="verseText"></div>
@@ -614,6 +665,179 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
     <p class="src">ترجمة معاني الحديث من موسوعة الأحاديث النبوية المترجمة HadeethEnc، وترجمة معاني القرآن من موسوعة القرآن الكريم QuranEnc.</p>
   </div>
 </section>
+<!-- أقرب مسجد -->
+<section class="page" id="page-mosque"><div class="card">
+<h2>أقرب مسجد</h2>
+<p class="note">حدد موقعك بإذنك وهنعرض أقرب المساجد حواليك بالمسافة والاتجاه، أو اختر مدينتك بنفسك. البيانات من خرائط OpenStreetMap المفتوحة.</p>
+<div class="row"><button class="gold" id="mosqueLocate">حدد موقعي واعرض أقرب مسجد</button></div>
+<label style="display:block;margin-top:14px;font-weight:700;color:var(--teal)">أو اختر مدينة مصرية
+<select id="mosqueCity" style="width:100%;margin-top:6px"></select></label>
+<div class="row" style="margin-top:10px"><button id="mosqueCityBtn">اعرض مساجد المدينة</button></div>
+<p class="note" id="mosqueState"></p><div class="newlist" id="mosqueList"></div>
+<p class="src">المصدر: OpenStreetMap وOverpass API، بيانات مفتوحة بترخيص ODbL. المسافة تقريبية بخط مستقيم.</p>
+</div></section>
+<!-- الحج والعمرة -->
+<section class="page" id="page-hajj"><div class="card">
+<h2>الحج والعمرة خطوة بخطوة</h2>
+<p class="note">دليل مناسك مرتب ومبسط. ده تعليم عام، وحالتك الخاصة أو أي فتوى اسأل عنها دار الإفتاء المصرية أو عالمًا تثق به.</p>
+<div id="hajjList"></div>
+<p class="src">المصادر: مناسك الحج والعمرة في كتب الفقه المعتمدة، وحديث جابر الطويل في صفة حج النبي صلى الله عليه وسلم رواه مسلم 1218، ودار الإفتاء المصرية للفتوى الخاصة.</p>
+</div></section>
+<!-- الإذاعة -->
+<section class="page" id="page-radio"><div class="card">
+<h2>الإذاعة والبث</h2>
+<p class="note">إذاعات قرآن كريم بث مباشر بأصوات قراء كثيرين. اختر إذاعة ودوس تشغيل، وتحتاج نت.</p>
+<input type="text" id="radioSearch" placeholder="ابحث باسم القارئ">
+<p class="note" id="radioState">جارٍ تحميل الإذاعات…</p>
+<audio id="radioAudio" controls style="width:100%;margin:10px 0"></audio>
+<div class="newlist" id="radioList"></div>
+<p class="src">المصدر: إذاعات mp3quran.net المباشرة.</p>
+</div></section>
+<!-- المحاسبة -->
+<section class="page" id="page-muhasaba"><div class="card">
+<h2>المحاسبة اليومية</h2>
+<p class="note">علّم على التزاماتك النهاردة، وبتتحفظ على جهازك وتبدأ صفحة جديدة كل يوم.</p>
+<div id="muhasabaList"></div>
+<h3 style="margin-top:16px">إحصائية الأسبوع</h3>
+<div class="statgrid" id="muhasabaStats"></div>
+</div></section>
+<!-- قيد الصلاة -->
+<section class="page" id="page-prayerlog"><div class="card">
+<h2>قيد الصلاة ومتابعة الالتزام</h2>
+<p class="note">علّم على الصلوات اللي صليتها النهاردة، وتابع سلسلة التزامك وأسبوعك.</p>
+<div id="prayerLogList"></div>
+<h3 style="margin-top:16px">متابعتك</h3>
+<div class="statgrid" id="prayerLogStats"></div>
+</div></section>
+<!-- آداب المسلم -->
+<section class="page" id="page-adab"><div class="card">
+<h2>آداب المسلم</h2>
+<p class="note">دروس آداب قصيرة بمصادرها من القرآن والسنة.</p>
+<div id="adabList"></div>
+</div></section>
+<!-- مكتبة الحديث -->
+<section class="page" id="page-hadithlib"><div class="card">
+<h2>مكتبة الحديث</h2>
+<p class="note">صحيح البخاري وصحيح مسلم والأربعون النووية بأبوابها، وكل حديث برقمه ومصدره. تحتاج نت أول مرة.</p>
+<label style="display:block;font-weight:700;color:var(--teal)">الكتاب
+<select id="hadithBook" style="width:100%;margin-top:6px">
+<option value="bukhari">صحيح البخاري</option>
+<option value="muslim">صحيح مسلم</option>
+<option value="nawawi">الأربعون النووية</option>
+</select></label>
+<label style="display:block;margin-top:10px;font-weight:700;color:var(--teal)">الباب
+<select id="hadithSection" style="width:100%;margin-top:6px"></select></label>
+<input type="text" id="hadithSearch" placeholder="ابحث في أحاديث الباب" style="margin-top:12px">
+<p class="note" id="hadithLibState"></p>
+<div id="hadithLibList"></div>
+<div class="row"><button class="soft" id="hadithMore">اعرض المزيد</button></div>
+<p class="src">المصدر: قاعدة أحاديث مفتوحة على GitHub (fawazahmed0/hadith-api) من طبعات الكتب المعتمدة، ورقم كل حديث مكتوب معه.</p>
+</div></section>
+<!-- حكايات -->
+<section class="page" id="page-stories"><div class="card">
+<h2>حكايات الصحابة والأنبياء</h2>
+<p class="note">قصص موثقة بمصادرها من القرآن والسيرة، ومرتبطة بسلسلة «موسوعة صحابة رسول الله ﷺ» في المشكاة.</p>
+<div id="storiesList"></div>
+</div></section>
+<!-- التسميع -->
+<section class="page" id="page-tasmee"><div class="card">
+<h2>التسميع بالمقارنة الصوتية</h2>
+<p class="note">اختر سورة قصيرة، اقرأها بصوتك أو اكتبها من حفظك، وهنقارن كلامك بالنص ونبين لك الصح والغلط كلمة كلمة.</p>
+<label style="display:block;font-weight:700;color:var(--teal)">السورة
+<select id="tasmeeSurah" style="width:100%;margin-top:6px"></select></label>
+<div class="row" style="margin-top:12px">
+<button class="gold" id="tasmeeMic">سمّع بصوتك</button>
+<button class="soft" id="tasmeeShow">اظهر النص</button>
+<button class="soft" id="tasmeeRecord">سجل صوتك واسمعه</button>
+</div>
+<div class="verse" id="tasmeeText" style="display:none;margin-top:12px"></div>
+<audio id="tasmeeAudio" controls style="width:100%;margin-top:10px;display:none"></audio>
+<textarea id="tasmeeInput" rows="4" placeholder="أو اكتب الآيات من حفظك هنا" style="margin-top:12px"></textarea>
+<div class="row" style="margin-top:10px"><button id="tasmeeCheck">قارن وصحح لي</button></div>
+<p class="note" id="tasmeeState"></p>
+<div class="newlist" id="tasmeeResult"></div>
+<p class="src">النص القرآني من المصحف كما هو. التعرف على الصوت حسب دعم متصفحك، والكتابة شغالة دائمًا.</p>
+</div></section>
+<!-- الآيات المتشابهة -->
+<section class="page" id="page-mutashabihat"><div class="card">
+<h2>الآيات المتشابهة</h2>
+<p class="note">آيات تتشابه ألفاظها وتختلف مواضعها، عشان تثبت حفظك وما تتلخبطش بينها.</p>
+<div id="mutashabihatList"></div>
+<p class="src">النص القرآني من المصحف كما هو، ومواضع الآيات مكتوبة معها.</p>
+</div></section>
+<!-- طبعات المصحف -->
+<section class="page" id="page-mushaf"><div class="card">
+<h2>طبعات المصحف</h2>
+<p class="note">تعرف على طبعات المصحف المشهورة، واقرأ صفحة من المصحف برقمها من 1 إلى 604. تحتاج نت.</p>
+<div id="mushafEditions"></div>
+<label style="display:block;margin-top:14px;font-weight:700;color:var(--teal)">رقم الصفحة
+<input type="number" id="mushafPage" min="1" max="604" value="1"></label>
+<div class="row" style="margin-top:10px">
+<button class="gold" id="mushafOpen">افتح الصفحة</button>
+<button class="soft" id="mushafPrev">الصفحة الماضية</button>
+<button class="soft" id="mushafNext">الصفحة القادمة</button>
+</div>
+<p class="note" id="mushafState"></p>
+<div id="mushafView"></div>
+<p class="src">نص الصفحات من AlQuran Cloud بالرسم العثماني، والنص القرآني كما هو في المصحف.</p>
+</div></section>
+<!-- الاستخارة -->
+<section class="page" id="page-istikhara"><div class="card">
+<h2>صلاة الاستخارة</h2>
+<div id="istikharaBody"></div>
+</div></section>
+<!-- الرقية -->
+<section class="page" id="page-ruqyah"><div class="card">
+<h2>الرقية الشرعية</h2>
+<p class="note">آيات وأدعية ثابتة من القرآن والسنة. الرقية سبب شرعي، ولا تغني عن العلاج الطبي عند الحاجة.</p>
+<div id="ruqyahList"></div>
+</div></section>
+<!-- أسماء الله الحسنى -->
+<section class="page" id="page-asma"><div class="card">
+<h2>أسماء الله الحسنى ومعانيها</h2>
+<input type="text" id="asmaSearch" placeholder="ابحث عن اسم أو معنى">
+<div class="namegrid" id="asmaGrid" style="margin-top:14px"></div>
+<p class="src">قال النبي صلى الله عليه وسلم: إن لله تسعة وتسعين اسما، مائة إلا واحدا، من أحصاها دخل الجنة. متفق عليه: البخاري 2736 ومسلم 2677. والمعاني مختصرة من كتب شرح الأسماء الحسنى.</p>
+</div></section>
+<!-- المفكرة -->
+<section class="page" id="page-diary"><div class="card">
+<h2>المفكرة اليومية</h2>
+<p class="note">اكتب خواطرك ومواعيدك، وبتتحفظ على جهازك بس.</p>
+<textarea id="diaryInput" rows="4" placeholder="اكتب هنا…"></textarea>
+<div class="row" style="margin-top:10px"><button class="gold" id="diarySave">احفظ في المفكرة</button></div>
+<div class="newlist" id="diaryList"></div>
+</div></section>
+<!-- المفضلة -->
+<section class="page" id="page-favorites"><div class="card">
+<h2>المفضلة</h2>
+<p class="note">احفظ آية أو حديثًا أو دعاء تحبه، وارجع له في أي وقت. بتتحفظ على جهازك بس.</p>
+<textarea id="favInput" rows="3" placeholder="الصق الآية أو الحديث أو الدعاء ومصدره"></textarea>
+<div class="row" style="margin-top:10px"><button class="gold" id="favSave">ضيف للمفضلة</button></div>
+<div class="newlist" id="favList"></div>
+</div></section>
+<!-- التحديات -->
+<section class="page" id="page-challenges"><div class="card">
+<h2>التحديات</h2>
+<p class="note">تحديات أسبوعية بسيطة في الطاعة، علّم على اللي كملته وبتتحفظ على جهازك.</p>
+<div id="challengesList"></div>
+</div></section>
+<!-- الحكم -->
+<section class="page" id="page-hikam"><div class="card">
+<h2>الحكم والأقوال</h2>
+<p class="note">حكم من القرآن والسنة وأقوال مأثورة بمصادرها.</p>
+<div id="hikamList"></div>
+</div></section>
+<!-- النسخة الاحتياطية -->
+<section class="page" id="page-backup"><div class="card">
+<h2>نسخة احتياطية محلية</h2>
+<p class="note">صدّر بياناتك المحفوظة على الجهاز (المفكرة والمفضلة والمحاسبة وقيد الصلاة والتحديات والإعدادات) في ملف، واستوردها على أي جهاز تاني.</p>
+<div class="row">
+<button class="gold" id="backupExport">صدّر نسخة احتياطية</button>
+<label class="soft" style="display:inline-block;padding:9px 18px;border-radius:999px;background:#f3e5bd;color:var(--teal);font-weight:700;cursor:pointer">استورد نسخة
+<input type="file" id="backupImport" accept="application/json" style="display:none"></label>
+</div>
+<p class="note" id="backupState"></p>
+</div></section>
 </main>
 <footer>المشكاة – الأستاذ ناجي البسيوني<br>نور يومي.. وكلمة طيبة.. وأثر لا ينقطع</footer>
 <audio id="adhanAudio" src="adhan-minshawi.mp3" preload="metadata"></audio>
@@ -802,7 +1026,8 @@ const THEMES=[
  {name:"رملي",teal:"#7a5a1e",teal2:"#9c742a",gold:"#0d5454",bg:"#faf4e8",soft:"#f3ead6",ink:"#3a2f18",logo:"sepia(.55) hue-rotate(-18deg) saturate(1.25)"},
  {name:"ليلي",teal:"#102a2a",teal2:"#1a4040",gold:"#c9a227",bg:"#12211f",soft:"#1c3330",ink:"#eef6f5",logo:"brightness(1.35) saturate(1.1)"},
  {name:"أخضر زاهي",teal:"#1e7a03",teal2:"#36c805",gold:"#c9a227",bg:"#f0fbe9",soft:"#e2f7d5",ink:"#17300f",logo:"hue-rotate(-58deg) saturate(1.45) brightness(1.08)"},
- {name:"مخملي فخم",teal:"#0d5454",teal2:"#12706c",gold:"#c9a227",bg:"#073b3a",soft:"#e9dfc4",ink:"#17302f",velvet:true,logo:"saturate(1.18) brightness(1.06)"}
+ {name:"مخملي فخم",teal:"#0d5454",teal2:"#12706c",gold:"#c9a227",bg:"#073b3a",soft:"#e9dfc4",ink:"#17302f",velvet:true,logo:"saturate(1.18) brightness(1.06)"},
+ {name:"كحلي ودهبي",teal:"#0b2a4d",teal2:"#16406e",gold:"#c9a227",bg:"#071a33",soft:"#e9dfc4",ink:"#16283c",velvet:true,navy:true,logo:"hue-rotate(38deg) saturate(1.15) brightness(1.08)"}
 ];
 /* التبويبات */
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
@@ -819,8 +1044,8 @@ function applyTheme(i){
   r.setProperty('--bg',t.bg);r.setProperty('--soft',t.soft);r.setProperty('--ink',t.ink);
   r.setProperty('--card',i===5?'#1a2e2b':'#ffffff');
   r.setProperty('--logo-filter',t.logo||'none');
-  document.body.classList.toggle('velvet',!!t.velvet);
-  localStorage.setItem('mishkat-theme-v2',i);
+  document.body.classList.toggle('velvet',!!t.velvet);document.body.classList.toggle('navy',!!t.navy);
+  localStorage.setItem('mishkat-theme-v3',i);
   document.querySelectorAll('.swatch').forEach((s,j)=>s.classList.toggle('active',j===i));
 }
 THEMES.forEach((t,i)=>{
@@ -828,8 +1053,8 @@ THEMES.forEach((t,i)=>{
   if(t.velvet)b.classList.add('velvet-swatch');else b.style.background='linear-gradient(135deg,'+t.teal+' 55%,'+t.gold+' 55%)';
   b.onclick=()=>applyTheme(i);$('swatches').appendChild(b);
 });
-const DEFAULT_THEME=THEMES.findIndex(t=>t.velvet);
-const savedTheme=localStorage.getItem('mishkat-theme-v2');
+const DEFAULT_THEME=THEMES.findIndex(t=>t.navy);
+const savedTheme=localStorage.getItem('mishkat-theme-v3');
 applyTheme(savedTheme===null?DEFAULT_THEME:+savedTheme);
 const fontSel=$('fontSel');
 fontSel.value=localStorage.getItem('mishkat-font')||fontSel.options[0].value;
@@ -2659,6 +2884,340 @@ LANGS.forEach(([lang,a,b])=>{
     }
   }catch(e){}
 })();
+
+/* ===== أقسام جديدة وشكل كحلي دهبي ===== */
+(function(){
+const $id=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fetchT=(u,o,ms)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||20000);return fetch(u,Object.assign({},o||{},{signal:c.signal})).finally(()=>clearTimeout(t))};
+const load=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+function gotoPage(p){const b=document.querySelector('[data-page="'+p+'"]');if(b)b.click()}
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>gotoPage(b.dataset.goto));
+function detailsCard(title,sub,body,src){
+ return '<details class="item"><summary style="font-size:21px">'+esc(title)+(sub?' <span class="src">'+esc(sub)+'</span>':'')+'</summary><div style="margin-top:8px">'+body+(src?'<p class="src">'+esc(src)+'</p>':'')+'</div></details>';
+}
+/* أقرب مسجد */
+const mosqueCity=$id('mosqueCity');
+if(mosqueCity&&typeof COUNTRIES!=='undefined'){
+ COUNTRIES[0].cities.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c[0];mosqueCity.appendChild(o)});
+}
+function haversine(a,b,c,d){const R=6371,t=x=>x*Math.PI/180;const h=Math.sin(t(c-a)/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(t(d-b)/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function bearing(a,b,c,d){const t=x=>x*Math.PI/180;const y=Math.sin(t(d-b))*Math.cos(t(c));const x=Math.cos(t(a))*Math.sin(t(c))-Math.sin(t(a))*Math.cos(t(c))*Math.cos(t(d-b));return (Math.atan2(y,x)*180/Math.PI+360)%360}
+const DIRS=['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'];
+async function findMosques(lat,lon,label){
+ const st=$id('mosqueState'),list=$id('mosqueList');
+ st.textContent='جارٍ البحث عن المساجد حول '+label+'…';list.innerHTML='';
+ const q='[out:json][timeout:25];(node["amenity"="place_of_worship"]["religion"="muslim"](around:5000,'+lat+','+lon+');way["amenity"="place_of_worship"]["religion"="muslim"](around:5000,'+lat+','+lon+'););out center 60;';
+ try{
+  let d=null;
+  for(const host of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.nchc.org.tw/api/interpreter']){
+   try{const r=await fetchT(host,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)},25000);
+   if(r.ok){d=await r.json();break}}catch(e){}
+  }
+  if(!d)throw new Error('overpass');
+  const items=(d.elements||[]).map(e=>{const la=e.lat||(e.center&&e.center.lat),lo=e.lon||(e.center&&e.center.lon);if(!la)return null;
+   return {name:(e.tags&&(e.tags['name:ar']||e.tags.name))||'مسجد',lat:la,lon:lo,dist:haversine(lat,lon,la,lo),dir:DIRS[Math.round(bearing(lat,lon,la,lo)/45)%8]}}).filter(Boolean).sort((a,b)=>a.dist-b.dist).slice(0,15);
+  if(!items.length){st.textContent='ما لقيناش مساجد مسجلة قريب من '+label+' في الخريطة المفتوحة، جرب مدينة تانية.';return}
+  st.textContent='أقرب '+items.length+' مسجد حول '+label+':';
+  list.innerHTML=items.map(m=>'<div class="item"><h3>'+esc(m.name)+'</h3><p>المسافة حوالى '+(m.dist<1?Math.round(m.dist*1000)+' متر':m.dist.toFixed(1)+' كم')+' في اتجاه '+m.dir+'</p><div class="row"><a href="https://www.google.com/maps/dir/?api=1&destination='+m.lat+','+m.lon+'" target="_blank" rel="noopener"><button class="gold" type="button">الاتجاهات</button></a></div></div>').join('');
+ }catch(e){st.textContent='تعذر جلب المساجد دلوقتي، اتأكد من النت وحاول تاني.'}
+}
+if($id('mosqueLocate'))$id('mosqueLocate').onclick=()=>{
+ const st=$id('mosqueState');
+ if(!navigator.geolocation){st.textContent='جهازك ما بيدعمش تحديد الموقع، اختر مدينتك بنفسك.';return}
+ st.textContent='جارٍ تحديد موقعك بإذنك…';
+ navigator.geolocation.getCurrentPosition(p=>findMosques(p.coords.latitude,p.coords.longitude,'موقعك'),
+  ()=>{st.textContent='ما قدرناش نحدد موقعك، اختر مدينتك بنفسك من القائمة.'},{timeout:12000});
+};
+if($id('mosqueCityBtn'))$id('mosqueCityBtn').onclick=()=>{
+ const c=COUNTRIES[0].cities[+mosqueCity.value||0];findMosques(c[1],c[2],c[0]);
+};
+/* الحج والعمرة */
+const HAJJ=[
+ ['العمرة: الإحرام','اغتسل وتطيب قبل الإحرام، والبس ملابس الإحرام، وانو العمرة عند الميقات وقل: لبيك اللهم عمرة، وأكثر من التلبية.','حديث جابر في صفة الحج: مسلم 1218'],
+ ['العمرة: الطواف','طف حول الكعبة سبعة أشواط تبدأ من الحجر الأسود وتنتهي عنده، وصل ركعتين خلف مقام إبراهيم إن تيسر، واشرب من زمزم.','البقرة 125، ومسلم 1218'],
+ ['العمرة: السعي والتحلل','اسع بين الصفا والمروة سبعة أشواط تبدأ بالصفا، ثم احلق رأسك أو قصره، وبكده تمت عمرتك وتحللت.','البقرة 158، ومسلم 1218'],
+ ['الحج: يوم التروية 8 ذي الحجة','أحرم بالحج من مكانك بمكة، واخرج إلى منى وصل بها الظهر والعصر والمغرب والعشاء والفجر قصرا من غير جمع.','مسلم 1218'],
+ ['الحج: يوم عرفة 9 ذي الحجة','اخرج إلى عرفات بعد الشروق، وصل الظهر والعصر جمعا وقصرا، وقف بعرفة حتى غروب الشمس مكثرا من الدعاء، فالحج عرفة.','رواه الترمذي 889 وصححه الألباني، ومسلم 1218'],
+ ['الحج: مزدلفة ومنى','بعد غروب عرفة اخرج إلى مزدلفة وصل المغرب والعشاء جمعا وبت بها، ثم ارم جمرة العقبة يوم النحر بسبع حصيات، وانحر هديك إن كان عليك هدي، واحلق أو قصر.','مسلم 1218'],
+ ['الحج: طواف الإفاضة والسعي','طف طواف الإفاضة واسع بين الصفا والمروة إن لم تكن سعيت مع طواف القدوم، وبكده يحل لك كل شيء.','الحج 29، ومسلم 1218'],
+ ['الحج: أيام التشريق وطواف الوداع','بت بمنى أيام التشريق وارم الجمرات الثلاث كل يوم بعد الزوال، وقبل ما تسافر طف طواف الوداع.','مسلم 1218، وحديث طواف الوداع متفق عليه: البخاري 1755 ومسلم 1328']
+];
+$id('hajjList').innerHTML=HAJJ.map((h,i)=>detailsCard((i+1)+'. '+h[0],'','<p>'+esc(h[1])+'</p>',h[2])).join('');
+/* الإذاعة */
+let radios=[];
+async function loadRadios(){
+ const st=$id('radioState');
+ try{
+  const r=await fetch('https://www.mp3quran.net/api/v3/radios?language=ar');
+  const d=await r.json();radios=d.radios||[];
+  st.textContent='عدد الإذاعات: '+radios.length+' إذاعة. اختر واحدة للتشغيل.';
+  renderRadios('');
+ }catch(e){st.textContent='تعذر تحميل الإذاعات دلوقتي، اتأكد من النت وحاول تاني.'}
+}
+function renderRadios(q){
+ const list=radios.filter(r=>!q||r.name.includes(q)).slice(0,40);
+ $id('radioList').innerHTML=list.map(r=>'<div class="item"><div class="row"><h3>'+esc(r.name)+'</h3><button class="gold" data-radio="'+esc(r.url)+'" data-name="'+esc(r.name)+'">تشغيل</button></div></div>').join('')||'<p class="note">لا توجد إذاعة بهذا الاسم.</p>';
+ list.length&&document.querySelectorAll('[data-radio]').forEach(b=>b.onclick=()=>{
+  const a=$id('radioAudio');a.src=b.dataset.radio;a.play().catch(()=>{$id('radioState').textContent='تعذر تشغيل الإذاعة دلوقتي.'});
+  $id('radioState').textContent='يُبث الآن: '+b.dataset.name;
+ });
+}
+if($id('radioSearch')){$id('radioSearch').oninput=e=>renderRadios(e.target.value.trim());loadRadios()}
+/* المحاسبة وقيد الصلاة */
+function checkList(elId,items,storeKey,statsFn){
+ const el=$id(elId);if(!el)return;
+ const all=load(storeKey,{});const day=all[todayKey()]||{};
+ el.innerHTML=items.map((t,i)=>'<label class="check"><input type="checkbox" data-i="'+i+'" '+(day[i]?'checked':'')+'><span>'+esc(t)+'</span></label>').join('');
+ el.querySelectorAll('input').forEach(c=>c.onchange=()=>{
+  const a=load(storeKey,{});a[todayKey()]=a[todayKey()]||{};a[todayKey()][c.dataset.i]=c.checked;save(storeKey,a);statsFn&&statsFn();
+ });
+ statsFn&&statsFn();
+}
+function weekStats(storeKey,total){
+ const all=load(storeKey,{});let done=0,days=0;
+ for(let i=0;i<7;i++){const d=new Date(Date.now()-i*86400000);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const day=all[k];if(day){days++;done+=Object.values(day).filter(Boolean).length}}
+ return {done,pct:Math.round(done/(7*total)*100),days};
+}
+const MUHASABA=['صليت الصلوات الخمس في وقتها','أذكار الصباح والمساء','وردي من القرآن','صدقة ولو بسيطة','بر الوالدين أو صلة رحم','حفظت لساني عن الغيبة','صلاة الضحى أو قيام ليل'];
+function muhasabaStats(){const s=weekStats('mishkat-muhasaba',MUHASABA.length);
+ $id('muhasabaStats').innerHTML='<div class="st"><b>'+s.done+'</b>التزام في الأسبوع</div><div class="st"><b>'+s.pct+'%</b>نسبة الإنجاز</div><div class="st"><b>'+s.days+'</b>يوم سجلت فيه</div>'}
+checkList('muhasabaList',MUHASABA,'mishkat-muhasaba',muhasabaStats);
+const PRAYERS=['الفجر','الظهر','العصر','المغرب','العشاء'];
+function prayerStats(){
+ const all=load('mishkat-prayerlog',{});let streak=0;
+ for(let i=0;;i++){const d=new Date(Date.now()-i*86400000);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const day=all[k];const full=day&&PRAYERS.every((_,j)=>day[j]);
+  if(full)streak++;else if(i===0)continue;else break;if(i>365)break}
+ const s=weekStats('mishkat-prayerlog',5);
+ $id('prayerLogStats').innerHTML='<div class="st"><b>'+streak+'</b>يوم كامل متتال</div><div class="st"><b>'+s.done+'</b>صلاة في الأسبوع</div><div class="st"><b>'+s.pct+'%</b>نسبة الالتزام</div>';
+}
+checkList('prayerLogList',PRAYERS,'mishkat-prayerlog',prayerStats);
+/* آداب المسلم */
+const ADAB=[
+ ['أدب الكلام','قل خيرا أو اصمت، واخفض صوتك، وابتعد عن الغيبة والنميمة والكذب.','قال النبي صلى الله عليه وسلم: من كان يؤمن بالله واليوم الآخر فليقل خيرا أو ليصمت. متفق عليه: البخاري 6018 ومسلم 47'],
+ ['أدب السلام','أفش السلام على من عرفت ومن لم تعرف، وابدأ بالسلام قبل الكلام.','متفق عليه: البخاري 12 ومسلم 39'],
+ ['بر الوالدين','اخفض لهما جناح الذل من الرحمة، وقل لهما قولا كريما، وادع لهما حيين وميتين.','الإسراء 23-24'],
+ ['أدب الطعام','سم الله، وكل بيمينك، وكل مما يليك، ولا تعب طعاما قط.','متفق عليه: البخاري 5376 ومسلم 2022، وحديث لا يعيب طعاما: البخاري 5409 ومسلم 2064'],
+ ['أدب المجلس والطريق','غض بصرك، وكف أذاك، ورد السلام، وأمر بالمعروف وانه عن المنكر.','متفق عليه: البخاري 2465 ومسلم 2121'],
+ ['أدب الجار','أحسن إلى جارك ولا تؤذه، فجبريل أوصى بالجار حتى ظن النبي صلى الله عليه وسلم أنه سيورثه.','متفق عليه: البخاري 6014 ومسلم 2624'],
+ ['أدب الزيارة والاستئذان','استأذن ثلاثا قبل الدخول، فإن أذن لك وإلا فارجع.','النور 27، ومتفق عليه: البخاري 6245 ومسلم 2153'],
+ ['أدب النوم والاستيقاظ','توضأ قبل النوم، واقرأ آية الكرسي والمعوذات، وقل دعاء النوم، وإذا استيقظت فاحمد الله.','البخاري 247 و2311، ومسلم 2714']
+];
+$id('adabList').innerHTML=ADAB.map(a=>detailsCard(a[0],'','<p>'+esc(a[1])+'</p>',a[2])).join('');
+/* حكايات الصحابة والأنبياء */
+const STORIES=[
+ ['سيدنا آدم عليه السلام','أبو البشر','خلقه الله من طين وعلمه الأسماء كلها، وأسكنه الجنة ثم أهبطه إلى الأرض ليكون خليفة فيها، وتاب الله عليه بعد ما أكل من الشجرة.','البقرة 30-39، والأعراف 11-25'],
+ ['سيدنا نوح عليه السلام','شيخ المرسلين','دعا قومه إلى الله ألف سنة إلا خمسين عاما، فصنع الفلك بأمر الله ونجا ومن آمن معه من الطوفان.','هود 25-49، والعنكبوت 14'],
+ ['سيدنا إبراهيم عليه السلام','خليل الرحمن','حطم الأصنام ودعا إلى التوحيد، وألقي في النار فجعلها الله بردا وسلاما، وبنى الكعبة مع ابنه إسماعيل عليهما السلام.','الأنبياء 51-70، والبقرة 127'],
+ ['سيدنا يوسف عليه السلام','الكريم ابن الكريم','رأى رؤيا النجوم والشمس والقمر، وألقي في الجب وبيع وسجن ظلما، ثم مكنه الله في الأرض فعفا عن إخوته.','سورة يوسف كاملة'],
+ ['سيدنا موسى عليه السلام','كليم الله','كلمه الله تكليما، وأرسله إلى فرعون بالآيات، ونجى الله به بني إسرائيل وشق لهم البحر.','طه 9-98، والشعراء 10-68'],
+ ['سيدنا عيسى عليه السلام','روح الله وكلمته','ولد من مريم العذراء بلا أب، وتكلم في المهد، وأيده الله بالمعجزات بإذنه، ورفعه الله إليه.','آل عمران 45-55، ومريم 16-36'],
+ ['سيدنا أبو بكر الصديق رضي الله عنه','الحلقة 1 من موسوعة الصحابة','أول الخلفاء الراشدين وصاحب النبي صلى الله عليه وسلم في الهجرة والغار، ثبت يوم الردة وجمع القرآن. لوحاته الكاملة في سلسلة موسوعة صحابة رسول الله ﷺ في المشكاة.','سير أعلام النبلاء للذهبي، والإصابة لابن حجر'],
+ ['سيدنا عمر بن الخطاب رضي الله عنه','الفاروق','ثاني الخلفاء الراشدين، فتح الله على يديه الشام ومصر وفارس، ووضع الدواوين والتقويم الهجري.','سير أعلام النبلاء، والإصابة'],
+ ['سيدنا عثمان بن عفان رضي الله عنه','ذو النورين','ثالث الخلفاء الراشدين، جمع الناس على مصحف واحد، وجهز جيش العسرة، واشترى بئر رومة ووقفها للمسلمين.','سير أعلام النبلاء، والإصابة'],
+ ['سيدنا علي بن أبي طالب رضي الله عنه','باب مدينة العلم','رابع الخلفاء الراشدين، نام في فراش النبي صلى الله عليه وسلم ليلة الهجرة، وكان من أعلم الصحابة وأقضاهم.','سير أعلام النبلاء، والإصابة'],
+ ['سيدنا بلال بن رباح رضي الله عنه','مؤذن رسول الله ﷺ','أول مؤذن في الإسلام، صبر على تعذيب قريش وهو يقول أحد أحد، فأعتقه أبو بكر رضي الله عنه.','سير أعلام النبلاء، والإصابة'],
+ ['السيدة خديجة رضي الله عنها','أم المؤمنين','أول من آمن بالنبي صلى الله عليه وسلم من النساء، ثبتته وواسته بمالها ونفسها، وبشرها جبريل ببيت في الجنة من قصب.','متفق عليه: البخاري 3820 ومسلم 2432، وسير أعلام النبلاء']
+];
+$id('storiesList').innerHTML=STORIES.map(s=>detailsCard(s[0],s[1],'<p>'+esc(s[2])+'</p>',s[3])).join('');
+
+/* مكتبة الحديث */
+const HADITH_BOOKS={bukhari:'صحيح البخاري',muslim:'صحيح مسلم',nawawi:'الأربعون النووية'};
+let hadithInfo=null,hadithCurrent=[],hadithShown=0;
+async function hadithLoadSections(){
+ const book=$id('hadithBook').value,sel=$id('hadithSection'),st=$id('hadithLibState');
+ st.textContent='جارٍ تحميل أبواب الكتاب…';
+ try{
+  if(!hadithInfo){const r=await fetchT('https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/info.json',null,30000);hadithInfo=await r.json()}
+  const secs=hadithInfo[book].metadata.sections;
+  sel.innerHTML=Object.keys(secs).filter(k=>k!=='0').map(k=>'<option value="'+k+'">الباب '+k+(secs[k]?' – '+esc(secs[k]):'')+'</option>').join('');
+  if(book==='nawawi')sel.innerHTML='<option value="1">الأحاديث كلها</option>';
+  await hadithLoadSection();
+ }catch(e){st.textContent='تعذر تحميل المكتبة دلوقتي، اتأكد من النت وحاول تاني.'}
+}
+async function hadithLoadSection(){
+ const book=$id('hadithBook').value,sec=$id('hadithSection').value,st=$id('hadithLibState');
+ st.textContent='جارٍ تحميل الأحاديث…';hadithShown=0;
+ try{
+  const url=book==='nawawi'
+   ?'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-nawawi.json'
+   :'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-'+book+'/sections/'+sec+'.json';
+  const r=await fetchT(url,null,30000);const d=await r.json();
+  hadithCurrent=d.hadiths||[];
+  st.textContent=HADITH_BOOKS[book]+': '+hadithCurrent.length+' حديث في هذا الباب.';
+  hadithRender();
+ }catch(e){st.textContent='تعذر تحميل الأحاديث دلوقتي، اتأكد من النت وحاول تاني.'}
+}
+function hadithRender(){
+ const q=($id('hadithSearch').value||'').trim();
+ const book=$id('hadithBook').value;
+ const list=hadithCurrent.filter(h=>!q||h.text.includes(q));
+ const show=list.slice(0,hadithShown+20);hadithShown=show.length;
+ $id('hadithLibList').innerHTML=show.map(h=>'<div class="hadith-card"><p class="text">'+esc(h.text)+'</p><span class="src">'+HADITH_BOOKS[book]+' – حديث رقم '+(h.arabicnumber||h.hadithnumber)+'</span></div>').join('')||'<p class="note">لا توجد أحاديث مطابقة.</p>';
+ $id('hadithMore').style.display=hadithShown<list.length?'':'none';
+}
+if($id('hadithBook')){
+ $id('hadithBook').onchange=hadithLoadSections;
+ $id('hadithSection').onchange=hadithLoadSection;
+ $id('hadithSearch').oninput=()=>{hadithShown=0;hadithRender()};
+ $id('hadithMore').onclick=hadithRender;
+ let hadithStarted=false;
+ document.querySelector('[data-page="hadithlib"]').addEventListener('click',()=>{if(!hadithStarted){hadithStarted=true;hadithLoadSections()}});
+}
+/* التسميع */
+const TASMEE=[
+ ['الفاتحة','بسم الله الرحمن الرحيم الحمد لله رب العالمين الرحمن الرحيم مالك يوم الدين إياك نعبد وإياك نستعين اهدنا الصراط المستقيم صراط الذين أنعمت عليهم غير المغضوب عليهم ولا الضالين'],
+ ['الإخلاص','قل هو الله أحد الله الصمد لم يلد ولم يولد ولم يكن له كفوا أحد'],
+ ['الفلق','قل أعوذ برب الفلق من شر ما خلق ومن شر غاسق إذا وقب ومن شر النفاثات في العقد ومن شر حاسد إذا حسد'],
+ ['الناس','قل أعوذ برب الناس ملك الناس إله الناس من شر الوسواس الخناس الذي يوسوس في صدور الناس من الجنة والناس'],
+ ['الكوثر','إنا أعطيناك الكوثر فصل لربك وانحر إن شانئك هو الأبتر'],
+ ['العصر','والعصر إن الإنسان لفي خسر إلا الذين آمنوا وعملوا الصالحات وتواصوا بالحق وتواصوا بالصبر'],
+ ['النصر','إذا جاء نصر الله والفتح ورأيت الناس يدخلون في دين الله أفواجا فسبح بحمد ربك واستغفره إنه كان توابا']
+];
+const tasmeeSel=$id('tasmeeSurah');
+TASMEE.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent='سورة '+s[0];tasmeeSel.appendChild(o)});
+function normAr(s){return s.replace(/[\u064B-\u065F\u0670]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064A\s]/g,' ').replace(/\s+/g,' ').trim()}
+$id('tasmeeShow').onclick=()=>{const t=$id('tasmeeText');t.textContent=TASMEE[+tasmeeSel.value][1];t.style.display=t.style.display==='none'?'block':'none'};
+function tasmeeCompare(){
+ const target=normAr(TASMEE[+tasmeeSel.value][1]).split(' ');
+ const said=normAr($id('tasmeeInput').value).split(' ').filter(Boolean);
+ if(!said.length){$id('tasmeeState').textContent='اكتب أو سمّع بصوتك الأول.';return}
+ let ok=0;const out=target.map((w,i)=>{const good=said[i]===w;if(good)ok++;return '<span class="'+(good?'diff-ok':'diff-bad')+'">'+esc(w)+'</span>'}).join(' ');
+ const pct=Math.round(ok/target.length*100);
+ $id('tasmeeState').textContent='نتيجتك: '+ok+' من '+target.length+' كلمة صحيحة ('+pct+'%). الأخضر صح والأحمر يحتاج مراجعة.';
+ $id('tasmeeResult').innerHTML='<div class="item"><p style="font-size:22px;line-height:2.1">'+out+'</p></div>';
+}
+$id('tasmeeCheck').onclick=tasmeeCompare;
+$id('tasmeeMic').onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$id('tasmeeState').textContent='متصفحك ما بيدعمش التعرف على الصوت، اكتب من حفظك أو سجل صوتك واسمعه وقارن بنفسك.';return}
+ const rec=new SR();rec.lang='ar-EG';rec.interimResults=false;
+ $id('tasmeeState').textContent='بيسمعك دلوقتي، اقرأ السورة من حفظك…';
+ rec.onresult=e=>{$id('tasmeeInput').value=e.results[0][0].transcript;tasmeeCompare()};
+ rec.onerror=()=>{$id('tasmeeState').textContent='ما قدرناش نسمعك، اسمح بالمايك وحاول تاني أو اكتب من حفظك.'};
+ rec.start();
+};
+let tasmeeRecorder=null,tasmeeChunks=[];
+$id('tasmeeRecord').onclick=async()=>{
+ const btn=$id('tasmeeRecord');
+ if(tasmeeRecorder&&tasmeeRecorder.state==='recording'){tasmeeRecorder.stop();btn.textContent='سجل صوتك واسمعه';return}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  tasmeeChunks=[];tasmeeRecorder=new MediaRecorder(stream);
+  tasmeeRecorder.ondataavailable=e=>tasmeeChunks.push(e.data);
+  tasmeeRecorder.onstop=()=>{const a=$id('tasmeeAudio');a.src=URL.createObjectURL(new Blob(tasmeeChunks,{type:'audio/webm'}));a.style.display='block';stream.getTracks().forEach(t=>t.stop())};
+  tasmeeRecorder.start();btn.textContent='أوقف التسجيل';
+  $id('tasmeeState').textContent='بيسجل دلوقتي، اقرأ وبعدين دوس أوقف التسجيل واسمع نفسك.';
+ }catch(e){$id('tasmeeState').textContent='ما قدرناش نفتح المايك، اسمح بيه وحاول تاني.'}
+};
+/* الآيات المتشابهة */
+const MUTASHABIHAT=[
+ ['فبأي آلاء ربكما تكذبان','تكررت في سورة الرحمن 31 مرة بعد كل نعمة، وهي خطاب للإنس والجن معا.','سورة الرحمن'],
+ ['ويل يومئذ للمكذبين','تكررت في سورة المرسلات 10 مرات بعد كل مشهد من مشاهد القيامة.','سورة المرسلات'],
+ ['إن الله غفور رحيم / إن الله كان غفورا رحيما','الأولى بغير كان في مواضع كثيرة، والثانية بكان في مواضع مثل النساء 23 والأحزاب 5، فانتبه لموضع كل واحدة.','النساء 23، والأحزاب 5'],
+ ['خالدين فيها أبدا / خالدين فيها','أبدا ترد في مواضع منها النساء 57 والتوبة 100، وبغير أبدا في مواضع أخرى مثل البقرة 25، فالحفظ بالموضع.','البقرة 25، والنساء 57، والتوبة 100'],
+ ['ذلك الفوز العظيم / ذلك هو الفوز العظيم','بهو في مواضع مثل التوبة 72 ويونس 64، وبغير هو في مواضع مثل النساء 13 والمائدة 119.','النساء 13، والتوبة 72، ويونس 64'],
+ ['والله بما تعملون خبير / والله بما تعملون بصير','خبير في مواضع منها البقرة 234 وآل عمران 153، وبصير في مواضع منها البقرة 96 وآل عمران 15.','البقرة 96 و234']
+];
+$id('mutashabihatList').innerHTML=MUTASHABIHAT.map(m=>'<div class="item"><h3>'+esc(m[0])+'</h3><p>'+esc(m[1])+'</p><p class="src">'+esc(m[2])+'</p></div>').join('');
+/* طبعات المصحف */
+const EDITIONS=[
+ ['مصحف المدينة النبوية','طبعة مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة، بالرسم العثماني على رواية حفص عن عاصم، وهي الطبعة الأشهر في العالم الإسلامي وعدد صفحاتها 604 صفحات.'],
+ ['مصحف التجويد الملون','طبعات ملونة تلون أحكام التجويد داخل الآيات لتسهيل التلاوة الصحيحة على المتعلمين.'],
+ ['مصحف ورش','طبعة على رواية ورش عن نافع، منتشرة في المغرب العربي وشمال أفريقيا، وبها اختلافات يسيرة في الرسم والضبط عن رواية حفص.'],
+ ['مصحف قالون','طبعة على رواية قالون عن نافع، منتشرة في ليبيا وتونس.'],
+ ['المصحف المفسر','طبعات يرافقها تفسير مختصر على الهامش مثل التفسير الميسر، لتجمع بين التلاوة والفهم.']
+];
+$id('mushafEditions').innerHTML=EDITIONS.map(e=>detailsCard(e[0],'','<p>'+esc(e[1])+'</p>','مجمع الملك فهد لطباعة المصحف الشريف، وكتب علوم القرآن')).join('');
+async function mushafOpenPage(){
+ const n=Math.min(604,Math.max(1,+$id('mushafPage').value||1));$id('mushafPage').value=n;
+ const st=$id('mushafState');st.textContent='جارٍ تحميل الصفحة '+n+'…';
+ try{
+  const r=await fetch('https://api.alquran.cloud/v1/page/'+n+'/quran-uthmani');const d=await r.json();
+  const ayahs=d.data.ayahs;
+  st.textContent='صفحة '+n+' – '+ayahs[0].surah.name;
+  $id('mushafView').innerHTML='<div class="verse" style="text-align:right">'+ayahs.map(a=>esc(a.text)+' <span class="num">﴿'+a.numberInSurah+'﴾</span>').join(' ')+'</div>';
+ }catch(e){st.textContent='تعذر تحميل الصفحة دلوقتي، اتأكد من النت وحاول تاني.'}
+}
+$id('mushafOpen').onclick=mushafOpenPage;
+$id('mushafPrev').onclick=()=>{$id('mushafPage').value=Math.max(1,(+$id('mushafPage').value||1)-1);mushafOpenPage()};
+$id('mushafNext').onclick=()=>{$id('mushafPage').value=Math.min(604,(+$id('mushafPage').value||1)+1);mushafOpenPage()};
+/* الاستخارة */
+$id('istikharaBody').innerHTML=
+ '<p>إذا هممت بأمر مباح وحرت فيه، صل ركعتين من غير الفريضة، ثم قل دعاء الاستخارة وسم حاجتك، وبعدها امض لما ينشرح له صدرك وتيسر أسبابه، ولا تنتظر مناما بالضرورة.</p>'+
+ '<div class="verse">اللهم إني أستخيرك بعلمك، وأستقدرك بقدرتك، وأسألك من فضلك العظيم، فإنك تقدر ولا أقدر، وتعلم ولا أعلم، وأنت علام الغيوب. اللهم إن كنت تعلم أن هذا الأمر خير لي في ديني ومعاشي وعاقبة أمري فاقدره لي ويسره لي ثم بارك لي فيه، وإن كنت تعلم أن هذا الأمر شر لي في ديني ومعاشي وعاقبة أمري فاصرفه عني واصرفني عنه، واقدر لي الخير حيث كان ثم أرضني به.</div>'+
+ '<p class="src">رواه البخاري 1166 عن جابر بن عبد الله رضي الله عنهما، وكان النبي صلى الله عليه وسلم يعلمهم الاستخارة في الأمور كلها كما يعلمهم السورة من القرآن.</p>';
+/* الرقية */
+const RUQYAH=[
+ ['سورة الفاتحة','هي أعظم سورة في القرآن، وهي رقية ثابتة قرأها الصحابة على اللديغ فبرأ.','متفق عليه: البخاري 5736 ومسلم 2201'],
+ ['آية الكرسي','من قالها حين يصبح حفظ من الله حتى يمسي، ومن قالها حين يمسي حفظ حتى يصبح.','البقرة 255، رواه النسائي في الكبرى والحاكم وصححه الألباني'],
+ ['خواتيم سورة البقرة','من قرأ الآيتين من آخر سورة البقرة في ليلة كفتاه.','متفق عليه: البخاري 5009 ومسلم 807'],
+ ['الإخلاص والمعوذتان','كان النبي صلى الله عليه وسلم ينفث بها في كفيه ويمسح بها جسده كل ليلة.','متفق عليه: البخاري 5017 ومسلم 2192'],
+ ['بسم الله أرقيك','بسم الله أرقيك، من كل شيء يؤذيك، من شر كل نفس أو عين حاسد، الله يشفيك، بسم الله أرقيك.','رواه مسلم 2186'],
+ ['أعوذ بكلمات الله التامات','أعوذ بكلمات الله التامات من شر ما خلق. من قالها ثلاثا حين يمسي لم تضره حمة تلك الليلة.','رواه مسلم 2709، والترمذي 3604']
+];
+$id('ruqyahList').innerHTML=RUQYAH.map(r=>detailsCard(r[0],'','<p>'+esc(r[1])+'</p>',r[2])).join('');
+/* أسماء الله الحسنى */
+const ASMA='الرحمن:واسع الرحمة بكل خلقه|الرحيم:المنعم على عباده المؤمنين|الملك:مالك الملك كله|القدوس:المنزه عن كل نقص|السلام:السالم من العيوب والمسلم لعباده|المؤمن:المصدق لرسله والمؤمن لعباده من الخوف|المهيمن:الرقيب الحافظ على كل شيء|العزيز:الغالب الذي لا يغلب|الجبار:العالي الذي يجبر الكسير|المتكبر:المتعالي عن صفات الخلق|الخالق:المبدع للخلق من العدم|البارئ:المنشئ للخلق بلا مثال|المصور:المصور لخلقه كيف يشاء|الغفار:الكثير المغفرة لعباده|القهار:الغالب لكل شيء|الوهاب:الكثير العطاء بلا عوض|الرزاق:المتكفل بأرزاق العباد|الفتاح:الحاكم بين عباده والفاتح لأبواب الرزق|العليم:المحيط علمه بكل شيء|القابض:القابض للرزق والأرواح بحكمته|الباسط:الباسط للرزق لمن يشاء|الخافض:الخافض للمتكبرين|الرافع:الرافع لأوليائه بالطاعات|المعز:المعز لمن يشاء بطاعته|المذل:المذل لمن يشاء بعدله|السميع:السامع لكل شيء|البصير:المبصر لكل شيء|الحكم:الحاكم العدل بين عباده|العدل:المنزه عن الظلم في أحكامه|اللطيف:البر بعباده الرفيق بهم|الخبير:العالم ببواطن الأمور|الحليم:الذي لا يعجل بالعقوبة|العظيم:ذو العظمة والجلال|الغفور:الساتر لذنوب عباده المتجاوز عنها|الشكور:المجازي على العمل القليل بالثواب الكثير|العلي:المتعالي فوق خلقه|الكبير:الأكبر من كل شيء|الحفيظ:الحافظ لكل شيء|المقيت:المقتدر الموصل لكل مخلوق قوته|الحسيب:الكافي عباده والمحاسب لهم|الجليل:ذو الجلال والعظمة|الكريم:الكثير الخير والعطاء|الرقيب:المطلع على كل شيء|المجيب:المجيب لدعاء من دعاه|الواسع:الواسع الصفات والعطاء|الحكيم:المحكم لخلقه وأمره|الودود:المحب لأوليائه والمحبوب لهم|المجيد:الواسع الكرم والشرف|الباعث:الباعث للخلق يوم القيامة|الشهيد:الحاضر الذي لا يغيب عنه شيء|الحق:الثابت الذي لا يزول|الوكيل:الكفيل بأرزاق العباد وأمورهم|القوي:الكامل القدرة|المتين:الشديد القوة الذي لا يلحقه تعب|الولي:الناصر المتولي أمور عباده|الحميد:المحمود على كل حال|المحصي:المحصي لكل شيء عددا|المبدئ:المنشئ للخلق أولا|المعيد:المعيد للخلق بعد الموت|المحيي:المحيي لخلقه|المميت:المميت لخلقه|الحي:الكامل الحياة الذي لا يموت|القيوم:القائم بنفسه المقيم لغيره|الواجد:الغني الذي لا يفتقر|الماجد:الواسع الكرم والمجد|الواحد:المنفرد بالألوهية|الأحد:المنفرد بالوحدانية لا شريك له|الصمد:السيد الذي تصمد إليه الخلائق في حوائجها|القادر:الكامل القدرة على كل شيء|المقتدر:التام القدرة الذي لا يمتنع عليه شيء|المقدم:المقدم من يشاء بفضله|المؤخر:المؤخر من يشاء بعدله|الأول:الذي ليس قبله شيء|الآخر:الذي ليس بعده شيء|الظاهر:الذي ليس فوقه شيء|الباطن:الذي ليس دونه شيء|الوالي:المالك للأشياء المتصرف فيها|المتعالي:المنزه عن صفات المخلوقين|البر:اللطيف بعباده المحسن إليهم|التواب:القابل لتوبة عباده|المنتقم:المنتقم ممن عصاه بعدله|العفو:المتجاوز عن السيئات|الرؤوف:الشديد الرحمة بعباده|مالك الملك:المتصرف في الملك كيف يشاء|ذو الجلال والإكرام:المستحق للتعظيم والإكرام|المقسط:العادل في حكمه|الجامع:الجامع للخلق ليوم القيامة|الغني:المستغني عن كل ما سواه|المغني:المغني من يشاء من عباده|المانع:المانع للعطاء عمن يشاء بحكمته|الضار:المقدر للضر على من يشاء بعدله|النافع:المقدر للنفع لمن يشاء بفضله|النور:نور السماوات والأرض وهادي أهلهما|الهادي:الهادي لعباده إلى الحق|البديع:المبدع للخلق على غير مثال|الباقي:الدائم الذي لا يفنى|الوارث:الباقي بعد فناء خلقه|الرشيد:المرشد لخلقه لمصالحهم|الصبور:الذي لا يعجل على عباده بالعقوبة';
+const asmaList=ASMA.split('|').map(s=>s.split(':'));
+function renderAsma(q){
+ const list=asmaList.filter(a=>!q||a[0].includes(q)||a[1].includes(q));
+ $id('asmaGrid').innerHTML=list.map(a=>'<div class="namecell"><b>'+esc(a[0])+'</b><span>'+esc(a[1])+'</span></div>').join('')||'<p class="note">لا يوجد اسم مطابق.</p>';
+}
+renderAsma('');$id('asmaSearch').oninput=e=>renderAsma(e.target.value.trim());
+/* المفكرة والمفضلة */
+function simpleList(listId,inputId,saveId,key){
+ const render=()=>{
+  const items=load(key,[]);
+  $id(listId).innerHTML=items.map((it,i)=>'<div class="item"><p class="src">'+esc(it.d)+'</p><p style="white-space:pre-wrap">'+esc(it.t)+'</p><div class="row"><button class="soft" data-del="'+i+'">احذف</button></div></div>').join('')||'<p class="note">لسه فاضية، ضيف أول واحدة.</p>';
+  $id(listId).querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const a=load(key,[]);a.splice(+b.dataset.del,1);save(key,a);render()});
+ };
+ $id(saveId).onclick=()=>{
+  const t=$id(inputId).value.trim();if(!t)return;
+  const a=load(key,[]);a.unshift({t,d:new Date().toLocaleString('ar-EG')});save(key,a);$id(inputId).value='';render();
+ };
+ render();
+}
+simpleList('diaryList','diaryInput','diarySave','mishkat-diary');
+simpleList('favList','favInput','favSave','mishkat-favorites');
+/* التحديات والحكم */
+const CHALLENGES=['أصلي الفجر في جماعة أو في وقته 7 أيام','أقرأ جزءا من القرآن كل يوم لمدة أسبوع','أتصدق كل يوم ولو بجنيه لمدة أسبوع','أذكار الصباح والمساء 7 أيام من غير انقطاع','أصل رحمي بمكالمة أو زيارة هذا الأسبوع','أحفظ سورة قصيرة جديدة هذا الأسبوع','أصوم الاثنين والخميس هذا الأسبوع'];
+checkList('challengesList',CHALLENGES,'mishkat-challenges',null);
+const HIKAM=[
+ ['إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى','متفق عليه: البخاري 1 ومسلم 1907'],
+ ['من غدا إلى المسجد أو راح، أعد الله له في الجنة نزلا كلما غدا أو راح','متفق عليه: البخاري 662 ومسلم 669'],
+ ['أحب الأعمال إلى الله أدومها وإن قل','متفق عليه: البخاري 6464 ومسلم 783'],
+ ['الكلمة الطيبة صدقة','متفق عليه: البخاري 2989 ومسلم 1009'],
+ ['من كان يؤمن بالله واليوم الآخر فليقل خيرا أو ليصمت','متفق عليه: البخاري 6018 ومسلم 47'],
+ ['إن الله يحب إذا عمل أحدكم عملا أن يتقنه','رواه الطبراني في الأوسط وحسنه الألباني في صحيح الجامع 1880'],
+ ['خيركم من تعلم القرآن وعلمه','رواه البخاري 5027'],
+ ['الدين النصيحة','رواه مسلم 55']
+];
+$id('hikamList').innerHTML=HIKAM.map(h=>'<div class="hadith-card"><p class="text">'+esc(h[0])+'</p><span class="src">'+esc(h[1])+'</span></div>').join('');
+/* النسخة الاحتياطية */
+$id('backupExport').onclick=()=>{
+ const data={};
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('mishkat'))data[k]=localStorage.getItem(k)}
+ const blob=new Blob([JSON.stringify({app:'mishkat',date:new Date().toISOString(),data},null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mishkat-backup.json';a.click();
+ $id('backupState').textContent='اتصدرت النسخة الاحتياطية، احفظ الملف في مكان آمن.';
+};
+$id('backupImport').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{try{
+   const d=JSON.parse(r.result);const data=d.data||{};
+   Object.keys(data).forEach(k=>{if(k.startsWith('mishkat'))localStorage.setItem(k,data[k])});
+   $id('backupState').textContent='اتستوردت النسخة بنجاح، حدث الصفحة عشان تشوف بياناتك.';
+  }catch(err){$id('backupState').textContent='الملف مش نسخة احتياطية صحيحة من المشكاة.'}};
+ r.readAsText(f);
+};
+})();
+
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>syncAlertSchedule()).catch(()=>{})}
 </script>
 </body>
