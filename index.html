@@ -686,12 +686,15 @@ textarea{font:inherit;font-size:18px;border-radius:12px;border:2px solid var(--t
 <!-- الإذاعة -->
 <section class="page" id="page-radio"><div class="card">
 <h2>الإذاعة والبث</h2>
-<p class="note">إذاعات قرآن كريم بث مباشر بأصوات قراء كثيرين. اختر إذاعة ودوس تشغيل، وتحتاج نت.</p>
-<input type="text" id="radioSearch" placeholder="ابحث باسم القارئ">
-<p class="note" id="radioState">جارٍ تحميل الإذاعات…</p>
-<audio id="radioAudio" controls style="width:100%;margin:10px 0"></audio>
-<div class="newlist" id="radioList"></div>
-<p class="src">المصدر: إذاعات mp3quran.net المباشرة.</p>
+<div style="text-align:center;padding:18px 10px;border:2px solid #c9a227;border-radius:18px;background:linear-gradient(160deg,#0a1f44,#12305f 55%,#0a1f44);color:#f5ecd2;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,215,130,.5)">
+<div style="font-size:44px">📻</div>
+<h3 style="margin:6px 0;font-size:24px;color:#ffd782">إذاعة القرآن الكريم من القاهرة</h3>
+<p style="margin:4px 0;opacity:.9">بث مباشر على مدار الساعة · 98.2 FM</p>
+<button id="radioToggle" class="gold" style="font-size:20px;padding:14px 42px;border-radius:999px;margin:14px 0 6px;box-shadow:0 5px 0 #8a6d14,0 8px 16px rgba(0,0,0,.4)">▶ تشغيل الإذاعة</button>
+<p class="note" id="radioState" style="color:#f5ecd2">دوس تشغيل واسمع البث المباشر، وتحتاج نت.</p>
+</div>
+<audio id="radioAudio" preload="none" style="display:none"></audio>
+<p class="src">البث المباشر لإذاعة القرآن الكريم المصرية من القاهرة.</p>
 </div></section>
 <!-- المحاسبة -->
 <section class="page" id="page-muhasaba"><div class="card">
@@ -2946,26 +2949,31 @@ const HAJJ=[
  ['الحج: أيام التشريق وطواف الوداع','بت بمنى أيام التشريق وارم الجمرات الثلاث كل يوم بعد الزوال، وقبل ما تسافر طف طواف الوداع.','مسلم 1218، وحديث طواف الوداع متفق عليه: البخاري 1755 ومسلم 1328']
 ];
 $id('hajjList').innerHTML=HAJJ.map((h,i)=>detailsCard((i+1)+'. '+h[0],'','<p>'+esc(h[1])+'</p>',h[2])).join('');
-/* الإذاعة */
-let radios=[];
-async function loadRadios(){
- const st=$id('radioState');
- try{
-  const r=await fetch('https://www.mp3quran.net/api/v3/radios?language=ar');
-  const d=await r.json();radios=d.radios||[];
-  st.textContent='عدد الإذاعات: '+radios.length+' إذاعة. اختر واحدة للتشغيل.';
-  renderRadios('');
- }catch(e){st.textContent='تعذر تحميل الإذاعات دلوقتي، اتأكد من النت وحاول تاني.'}
-}
-function renderRadios(q){
- const list=radios.filter(r=>!q||r.name.includes(q)).slice(0,40);
- $id('radioList').innerHTML=list.map(r=>'<div class="item"><div class="row"><h3>'+esc(r.name)+'</h3><button class="gold" data-radio="'+esc(r.url)+'" data-name="'+esc(r.name)+'">تشغيل</button></div></div>').join('')||'<p class="note">لا توجد إذاعة بهذا الاسم.</p>';
- list.length&&document.querySelectorAll('[data-radio]').forEach(b=>b.onclick=()=>{
-  const a=$id('radioAudio');a.src=b.dataset.radio;a.play().catch(()=>{$id('radioState').textContent='تعذر تشغيل الإذاعة دلوقتي.'});
-  $id('radioState').textContent='يُبث الآن: '+b.dataset.name;
- });
-}
-if($id('radioSearch')){$id('radioSearch').oninput=e=>renderRadios(e.target.value.trim());loadRadios()}
+/* الإذاعة: إذاعة القرآن الكريم من القاهرة بس */
+(function(){
+ const btn=$id('radioToggle'),a=$id('radioAudio'),st=$id('radioState');
+ if(!btn||!a)return;
+ const STREAMS=[
+  'https://radio.xecod.com/station/quran-cairo',
+  'https://stream.radiojar.com/8s5u5tpdtwzuv?rj-ttl=5',
+  'https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8'
+ ];
+ let idx=0,playing=false,trying=false;
+ function setBtn(){btn.textContent=playing?'⏸ إيقاف الإذاعة':'▶ تشغيل الإذاعة'}
+ function tryPlay(){
+  if(idx>=STREAMS.length){trying=false;playing=false;setBtn();st.textContent='تعذر تشغيل البث دلوقتي، اتأكد من النت ودوس تشغيل تاني.';return}
+  const url=STREAMS[idx];
+  if(url.endsWith('.m3u8')&&!a.canPlayType('application/vnd.apple.mpegurl')){idx++;tryPlay();return}
+  st.textContent='جارٍ الاتصال بإذاعة القرآن الكريم من القاهرة…';
+  a.src=url;
+  a.play().then(()=>{trying=false;playing=true;setBtn();st.textContent='يُبث الآن: إذاعة القرآن الكريم من القاهرة 📻'}).catch(()=>{idx++;tryPlay()});
+ }
+ a.addEventListener('error',()=>{if(trying||playing){idx++;playing=false;tryPlay()}});
+ btn.onclick=()=>{
+  if(playing||trying){a.pause();a.removeAttribute('src');a.load();playing=false;trying=false;idx=0;setBtn();st.textContent='الإذاعة واقفة. دوس تشغيل واسمع البث المباشر.'}
+  else{trying=true;idx=0;tryPlay()}
+ };
+})();
 /* المحاسبة وقيد الصلاة */
 function checkList(elId,items,storeKey,statsFn){
  const el=$id(elId);if(!el)return;
