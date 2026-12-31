@@ -169,6 +169,18 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
 #page-learn .learn-body p{margin:6px 0;font-size:18px;line-height:2;color:#fff8e1;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 #page-learn .learn-src{display:inline-block;margin-top:14px;padding:3px 14px;border:1px solid rgba(230,200,90,.75);border-radius:999px;background:rgba(7,59,58,.72);color:#ffe9a8;font-size:15px;font-weight:700}
 @media(prefers-reduced-motion:reduce){#page-learn details.learn-card{transition:none}}
+/* مادة علمية في هدية وصدقة */
+#page-gift .gift-science{margin-top:18px;text-align:right}
+#page-gift .gift-science>h3{text-align:center;font-size:26px;color:#ffd782;margin:8px 0 4px}
+#page-gift details.gift-card{position:relative;overflow:hidden;margin:16px 0;padding:0;border:2px solid #e6c85a;border-radius:22px;color:#fff8e1;background:radial-gradient(ellipse at 18% 0%,rgba(255,225,150,.42),transparent 55%),radial-gradient(ellipse at 88% 12%,rgba(38,92,160,.55),transparent 60%),repeating-linear-gradient(115deg,rgba(255,255,255,.055) 0 2px,transparent 2px 5px),linear-gradient(160deg,#123a66,#0b2a4d 52%,#051426);box-shadow:inset 0 2px 3px rgba(255,255,255,.5),inset 0 -8px 14px rgba(0,0,0,.42),0 8px 0 #6f570e,0 20px 30px rgba(0,0,0,.38)}
+#page-gift .gift-card summary{list-style:none;cursor:pointer;padding:20px 18px 16px;text-align:center;font-size:23px;color:#ffe9a8}
+#page-gift .gift-card summary::-webkit-details-marker{display:none}
+#page-gift .gift-body{padding:2px 20px 20px;font-size:18px;line-height:2}
+#page-gift .gift-body h4{margin:18px 0 4px;font-size:21px;color:#ffd782}
+#page-gift .gift-body p{margin:6px 0}
+#page-gift .gift-body ul{margin:6px 0;padding-right:22px}
+#page-gift .gift-body .src{color:#d9c98a;font-size:15px;line-height:1.9}
+
 
 .voiceRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 @keyframes voicePulse{0%,100%{transform:translateY(-2px) scale(1)}50%{transform:translateY(-4px) scale(1.04)}}
@@ -621,18 +633,83 @@ textarea{font:inherit;font-size:18px;border-radius:12px;border:2px solid var(--t
 <section class="page" id="page-gift">
   <div class="card">
     <h2>أرسل إلى أخيك في الله</h2>
-    <p class="note">صدقة جارية وبطاقة جمعة باسم أخيك في الله.</p>
-    <label>اسم أخيك في الله <input type="text" id="giftName" placeholder="اكتب الاسم هنا"></label>
-    <div class="row" style="margin-top:10px">
-      <button class="gold" id="drawSadaqa">بطاقة صدقة جارية</button>
-      <button id="drawFriday">بطاقة جمعة باسمه</button>
+    <p class="note">هدية وصدقة جارية، دوس على اللوحة عشان تكبر.</p>
+    <div style="text-align:center;margin-top:14px">
+      <a href="gift-huwaini.jpg" target="_blank" rel="noopener"><img src="gift-huwaini.jpg" alt="لوحة الشيخ أبي إسحاق الحويني رحمه الله، جزاه الله عنا خير الجزاء، ناجي البسيوني" style="width:100%;max-width:560px;height:auto;border:3px solid #c9a227;border-radius:18px;box-shadow:0 10px 24px rgba(0,0,0,.45)"></a>
     </div>
-    <canvas class="giftCard" id="giftCard" width="1080" height="1350" style="margin-top:14px"></canvas>
     <div class="row" style="margin-top:10px">
       <button class="gold" id="shareGift">ابعت البطاقة</button>
       <button class="soft" id="downloadGift">نزّل البطاقة</button>
     </div>
     <p class="note" id="giftState"></p>
+    <div class="gift-science">
+      <h3>مادة علمية</h3>
+      <p class="note" style="text-align:center">دوس على أي قسم عشان يفتح، والمادة محفوظة داخل البرنامج وتشتغل من غير نت.</p>
+
+      <details class="gift-card">
+        <summary>الشيخ أبو إسحاق الحويني رحمه الله</summary>
+        <div class="gift-body">
+          <h4>من هو؟</h4>
+          <p>هو حجازي بن محمد بن يوسف بن شريف، اشتهر بكنيته أبي إسحاق الحويني نسبة إلى قريته حوين بمحافظة كفر الشيخ في مصر. وُلد في 10 يونيو 1956م، أما اليوم الهجري لمولده فقد اختلفت فيه المصادر بين غرة ذي القعدة وثانيه سنة 1375هـ، فلم يثبت بدقة. نشأ في أسرة ريفية متوسطة في بيت صلاح، وبدأ طلب العلم الشرعي صغيرًا.</p>
+          <h4>دراسته وطلبه للعلم</h4>
+          <p>درس في المدارس الحكومية حتى الجامعة، فالتحق بكلية الألسن بجامعة عين شمس وتخصص في اللغة الإسبانية، وكان من المتفوقين، وأُرسل في بعثة طلابية إلى إسبانيا فلم يواصلها وعاد إلى مصر وتفرغ لطلب العلم الشرعي، ولا سيما علوم الحديث، وقضى وقتًا طويلًا في المكتبات وبين كتب الحديث وتحقيقاته، ورحل في طلب العلم إلى الأردن والسعودية.</p>
+          <h4>شيوخه</h4>
+          <ul>
+            <li>خاله الشيخ عبد الحي زيان: أخذ عنه القرآن والقراءات.</li>
+            <li>الشيخ عبد الفتاح الجزار: أخذ عنه اللغة العربية.</li>
+            <li>الشيخ محمد نجيب المطيعي: أخذ عنه أصول الفقه وأصول علم الحديث، وقرأ عليه من صحيح البخاري والمجموع للنووي، ولازمه نحو أربع سنوات.</li>
+            <li>الشيخ محمد ناصر الدين الألباني: رحل إليه في الأردن، وهو أجل شيوخه وأقربهم إلى قلبه، وتأثر بكتبه وتحقيقاته الحديثية تأثرًا كبيرًا.</li>
+            <li>الشيخان عبد العزيز بن باز ومحمد بن صالح العثيمين: تلقى عنهما في السعودية العقيدة والفقه.</li>
+            <li>الشيخ عبد الحميد كشك: تعلم منه أساليب الدعوة وفنون الخطابة، وجلس في الجامع الأزهر لأساتذة العلوم الشرعية ومنهم الدكتور موسى شاهين لاشين.</li>
+          </ul>
+          <h4>مؤلفاته وتحقيقاته</h4>
+          <p>طُبع له أكثر من ثلاثين مؤلفًا وتحقيقًا، وله مشاريع علمية لم تكتمل طباعتها، ومن أشهر أعماله:</p>
+          <ul>
+            <li>تنبيه الهاجد إلى ما وقع من النظر في كتب الأماجد.</li>
+            <li>غوث المكدود بتخريج منتقى ابن الجارود.</li>
+            <li>بذل الإحسان بتقريب سنن النسائي أبي عبد الرحمن.</li>
+            <li>النافلة في الأحاديث الضعيفة والباطلة.</li>
+            <li>فصل الخطاب بنقد المغني عن الحفظ والكتاب.</li>
+            <li>الانشراح في آداب النكاح، وكشف المخبوء بثبوت حديث التسمية عند الوضوء.</li>
+            <li>تخريج أحاديث تفسير القرآن العظيم لابن كثير، من مشاريعه العلمية الكبيرة.</li>
+          </ul>
+          <h4>أثره ووفاته</h4>
+          <p>اشتهر بمجالسه ودروسه وخطبه في شرح كتب الحديث والتفسير والفقه، وببرامجه في القنوات الإسلامية، فقرّب علم الحديث وتخريج الأحاديث والحكم عليها إلى طلاب العلم وعامة الناس، وسخّر وقته وجهده لخدمة السنة النبوية وعلومها كما جاء في نعي الأزهر الشريف له. ابتُلي في آخر عمره بأمراض منها الكبد والكلى والسكر الذي أدى إلى بتر إحدى قدميه، فصبر واحتسب، وتوفي في الدوحة بقطر مساء الاثنين 17 رمضان 1446هـ الموافق 17 مارس 2025م عن 68 عامًا، وصُلي عليه في مسجد الإمام محمد بن عبد الوهاب ودُفن في مقابر مسيمير. رحمه الله وجزاه عنا خير الجزاء.</p>
+          <p class="src">المصادر: إسلام ويب، «الشيخ أبو إسحاق الحويني في ذمة الله»؛ إسلام أون لاين، «أبو إسحاق الحويني»؛ الدرر السنية، الموسوعة التاريخية، «وفاة المحدث أبي إسحاق الحويني»؛ نعي الأزهر الشريف المنقول في موقع العلماء. وما اختلفت فيه المصادر نبهنا عليه ولم نجزم به.</p>
+        </div>
+      </details>
+
+      <details class="gift-card">
+        <summary>مدخل إلى علم الحديث</summary>
+        <div class="gift-body">
+          <h4>ما الحديث؟</h4>
+          <p>الحديث عند أهل العلم: ما أُضيف إلى النبي ﷺ من قول أو فعل أو تقرير أو صفة. وعلم الحديث هو العلم الذي يُعرف به حال الراوي والمروي من حيث القبول والرد، حتى نميز ما ثبت عن النبي ﷺ مما لم يثبت، فلا ننسب إليه ﷺ إلا ما صح عنه.</p>
+          <h4>السند والمتن</h4>
+          <p>كل حديث له جزآن: <b>السند</b> وهو سلسلة الرواة الذين نقلوا الحديث واحدًا عن واحد حتى يصل إلى النبي ﷺ، و<b>المتن</b> وهو نص الحديث نفسه. فالمحدث ينظر في السند: هل هو متصل بلا انقطاع؟ وهل رواته عدول ضابطون؟ وينظر في المتن: هل خالف ما رواه الثقات أو فيه علة خفية؟</p>
+          <p>مثال عملي: قال رسول الله ﷺ: «إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى، فمن كانت هجرته إلى الله ورسوله فهجرته إلى الله ورسوله، ومن كانت هجرته لدنيا يصيبها أو امرأة ينكحها فهجرته إلى ما هاجر إليه». هذا هو المتن، وسنده عند البخاري: حدثنا الحميدي عبد الله بن الزبير، قال حدثنا سفيان، قال حدثنا يحيى بن سعيد الأنصاري، قال أخبرني محمد بن إبراهيم التيمي، أنه سمع علقمة بن وقاص الليثي يقول سمعت عمر بن الخطاب رضي الله عنه على المنبر يقول سمعت رسول الله ﷺ يقول... فذكر الحديث.</p>
+          <p class="src">التخريج: متفق عليه، رواه البخاري في صحيحه برقم 1، ومسلم في صحيحه برقم 1907، عن عمر بن الخطاب رضي الله عنه.</p>
+          <h4>الصحيح والحسن والضعيف</h4>
+          <p>قال ابن الصلاح في مقدمته: الحديث عند أهله ينقسم إلى صحيح وحسن وضعيف.</p>
+          <ul>
+            <li><b>الصحيح:</b> ما اتصل سنده بنقل العدل الضابط عن العدل الضابط إلى منتهاه، من غير شذوذ ولا علة. والعدل: المسلم البالغ العاقل السالم من أسباب الفسق وخوارم المروءة، والضابط: من يحفظ ما سمعه ويؤديه كما سمعه. والشذوذ: مخالفة الثقة لمن هو أوثق منه، والعلة: سبب خفي يقدح في صحة الحديث مع أن ظاهره السلامة.</li>
+            <li><b>الحسن:</b> ما اتصل سنده بنقل العدل الذي خف ضبطه قليلًا، من غير شذوذ ولا علة، فهو دون الصحيح في قوة الحفظ، وهو حجة عند جمهور العلماء. وعرّفه الترمذي في آخر جامعه بأنه ما لا يكون في إسناده من يُتهم بالكذب، ولا يكون شاذًا، ويُروى من غير وجه نحو ذلك.</li>
+            <li><b>الضعيف:</b> ما لم تجتمع فيه صفات الصحيح ولا صفات الحسن، كأن ينقطع سنده، أو يكون في رواته من ضعُف حفظه أو جُهل حاله. وأشد الضعيف الموضوع، وهو المختلق المصنوع المكذوب على النبي ﷺ، ولا تحل روايته لمن علم حاله إلا مقرونًا ببيان أنه موضوع.</li>
+          </ul>
+          <h4>الجرح والتعديل</h4>
+          <p>هو العلم الذي يبحث في أحوال رواة الحديث جرحًا وتعديلًا: فالتعديل أن يوصف الراوي بما يقتضي قبول روايته كقولهم ثقة أو صدوق، والجرح أن يوصف بما يقتضي ردها كقولهم ضعيف أو كذاب. وبهذا العلم حفظ الله السنة، فعرف العلماء كل راوٍ ودرجته، ومن أشهر كتبه: الجرح والتعديل لابن أبي حاتم، وتهذيب الكمال للمزي، وميزان الاعتدال للذهبي، وتقريب التهذيب لابن حجر.</p>
+          <h4>أشهر كتب الحديث</h4>
+          <ul>
+            <li><b>صحيح البخاري وصحيح مسلم:</b> أصح الكتب المصنفة بعد كتاب الله، وما اتفقا عليه يسمى متفقًا عليه وهو أعلى درجات الصحة.</li>
+            <li><b>السنن الأربعة:</b> سنن أبي داود، وجامع الترمذي، وسنن النسائي، وسنن ابن ماجه، وفيها الصحيح والحسن والضعيف، فلا يُحتج بحديث منها حتى يُعرف حاله.</li>
+            <li><b>موطأ مالك ومسند أحمد:</b> من أقدم وأوسع دواوين السنة.</li>
+            <li><b>كتب المصطلح:</b> مقدمة ابن الصلاح، ونزهة النظر لابن حجر، وهي مدخل طالب العلم إلى هذا الفن.</li>
+          </ul>
+          <h4>قاعدة ذهبية</h4>
+          <p>وجود الحديث في كتاب لا يعني أنه صحيح، فقبل أن تنشر حديثًا أو تنسبه إلى النبي ﷺ اسأل: من رواه؟ وما درجته؟ وما مصدره ورقمه؟ فهذا هو منهج أهل الحديث الذي عاش له الشيخ الحويني رحمه الله ودعا إليه.</p>
+          <p class="src">المصادر: ابن الصلاح، مقدمة علوم الحديث؛ ابن حجر، نزهة النظر في توضيح نخبة الفكر؛ الترمذي، الجامع، كتاب العلل في آخره؛ صحيح البخاري رقم 1؛ صحيح مسلم رقم 1907.</p>
+        </div>
+      </details>
+    </div>
   </div>
 </section>
 <!-- اسأل المشكاة -->
@@ -1782,7 +1859,7 @@ function wrapText(ctx,text,x,y,maxW,lineH){
 
 /* بطاقات مخملية فخمة زي نموذج المشكاة: مخمل تركوازي وإطار دهبي مزخرف */
 const mishkatLogo=new Image();mishkatLogo.src='icons/icon-192.png';
-mishkatLogo.onload=()=>{try{drawCard()}catch(e){} try{drawGift()}catch(e){}};
+mishkatLogo.onload=()=>{try{drawCard()}catch(e){} };
 function velvetBg(ctx,W,H){
   const g=ctx.createRadialGradient(W*.5,-H*.1,80,W*.5,H*.45,W*1.05);
   g.addColorStop(0,'#147a72');g.addColorStop(.38,'#0a4f4d');g.addColorStop(.72,'#073b3a');g.addColorStop(1,'#042625');
@@ -2422,53 +2499,21 @@ function paintChallenge(){
   $('chalLine').textContent='أنجزت '+days+' يوم كامل من 40 في آخر أربعين يوم. كمل يا بطل.';
 }
 paintChallenge();
-/* بطاقة هدية */
-let giftMode='sadaqa';
-function drawGift(){
-  const name=$('giftName').value.trim()||'أخي في الله';
-  const cv=$('giftCard');const ctx=cv.getContext('2d');
-  velvetBg(ctx,1080,1350);
-  goldFrame(ctx,34,34,1012,1282);
-  ctx.textAlign='center';
-  drawLogoPlaque(ctx,540,58,150);
-  ctx.save();ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=4;ctx.shadowOffsetY=7;
-  ctx.fillStyle='#8a6d00';ctx.font='bold 82px Amiri, serif';ctx.fillText('المشكاة',540,334);
-  ctx.fillStyle='#f4dc8a';ctx.shadowOffsetY=3;ctx.fillText('المشكاة',540,330);
-  ctx.font='bold 44px Cairo, sans-serif';ctx.fillStyle='#fff8e1';
-  ctx.shadowOffsetY=5;ctx.fillText('الأستاذ ناجي البسيوني',540,386);ctx.restore();
-  ctx.fillStyle='#ffffff';ctx.font='bold 62px Cairo, sans-serif';
-  ctx.fillText(giftMode==='friday'?'جمعة مباركة':'صدقة جارية',540,486);
-  ctx.font='bold 40px Cairo, sans-serif';ctx.fillStyle='#ffe9a8';
-  ctx.fillText('أرسل إلى أخيك في الله',540,548);
-  velvetPanel(ctx,92,584,896,250);
-  ctx.font='bold 76px Amiri, serif';ctx.fillStyle='#f4dc8a';
-  wrapText(ctx,name,540,720,800,94);
-  velvetPanel(ctx,92,866,896,300);
-  ctx.fillStyle='#ffffff';ctx.font='bold 44px Cairo, sans-serif';
-  const msg=giftMode==='friday'
-    ?'تقبل الله منك صلاة الجمعة، وبارك لك في أهلك ومالك وصحتك، وجعل يومك نورًا وطمأنينة.'
-    :'اللهم اجعل كل خير في تطبيق المشكاة في ميزان حسناته، وبارك له في عمره وأهله وماله.';
-  wrapText(ctx,msg,540,972,790,68);
-  ctx.fillStyle='#ffe9a8';ctx.font='bold 38px Cairo, sans-serif';
-  ctx.fillText('نور يومي.. وكلمة طيبة.. وأثر لا ينقطع',540,1252);
-}
-$('drawSadaqa').onclick=()=>{giftMode='sadaqa';drawGift()};
-$('drawFriday').onclick=()=>{giftMode='friday';drawGift()};
-drawGift();
-function giftBlob(){return new Promise(r=>$('giftCard').toBlob(r,'image/png'))}
+/* بطاقة هدية وصدقة: لوحة الشيخ أبي إسحاق الحويني رحمه الله */
+async function giftBlob(){const r=await fetch('gift-huwaini.jpg');return await r.blob()}
 $('shareGift').onclick=async()=>{
-  drawGift();const blob=await giftBlob();
-  const file=new File([blob],'mishkat-gift-card.png',{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file],title:'بطاقة المشكاة',text:'بطاقة المشكاة – الأستاذ ناجي البسيوني '+APP_URL});return}catch(e){}
-  }
-  $('giftState').textContent='المشاركة المباشرة مش متاحة هنا، نزّل البطاقة وابعتها واتساب أو ماسنجر.';
+  try{
+    const blob=await giftBlob();
+    const file=new File([blob],'mishkat-gift-huwaini.jpg',{type:'image/jpeg'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:'هدية وصدقة – المشكاة',text:'هدية وصدقة – المشكاة، الأستاذ ناجي البسيوني '+APP_URL});return;
+    }
+  }catch(e){}
+  $('giftState').textContent='المشاركة المباشرة مش متاحة هنا، نزّل اللوحة وابعتها واتساب أو ماسنجر.';
 };
-$('downloadGift').onclick=async()=>{
-  drawGift();const blob=await giftBlob();
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='mishkat-gift-card.png';a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+$('downloadGift').onclick=()=>{
+  const a=document.createElement('a');a.href='gift-huwaini.jpg';
+  a.download='mishkat-gift-huwaini.jpg';a.click();
 };
 /* اسأل المشكاة */
 /* أسئلة «اسأل المشكاة»: إجابات قصيرة بالفصحى بمصدرها،
