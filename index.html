@@ -226,6 +226,22 @@ textarea{font:inherit;font-size:18px;border-radius:12px;border:2px solid var(--t
 .namecell span{font-size:14px;line-height:1.6}
 @media(max-width:480px){.namegrid{grid-template-columns:repeat(2,1fr)}}
 .diff-ok{color:#1e7a43;font-weight:900}.diff-bad{color:#b03a2e;font-weight:900}
+
+/* ===== أزرار الأقسام في قلب اللوحة الخضراء المخملية ===== */
+.board-sections{position:relative;width:100%;max-width:640px;margin:12px auto;aspect-ratio:756/1344;background:url('board-emerald.jpg') center/100% 100% no-repeat;border-radius:18px;overflow:hidden}
+.board-inner{position:absolute;top:23.6%;bottom:29.4%;right:22.4%;left:22.4%;display:flex;flex-direction:column;overflow:hidden;background:transparent}
+.board-title{position:absolute;top:11.2%;left:27%;right:27%;margin:0;z-index:3;text-align:center;font-family:'Amiri','Traditional Arabic',serif;font-weight:700;color:#ffe9a8;font-size:clamp(21px,6.2vw,38px);line-height:1.25;letter-spacing:0;text-shadow:0 2px 2px rgba(0,0,0,.75),0 0 14px rgba(255,205,90,.55),0 -1px 0 rgba(255,248,225,.65);pointer-events:none}
+.board-scroll{flex:1;overflow-y:auto;overflow-x:hidden;background:transparent;padding:3px 3px 8px;scrollbar-width:thin;scrollbar-color:#c9a227 transparent;-webkit-overflow-scrolling:touch}
+.board-scroll::-webkit-scrollbar{width:5px}.board-scroll::-webkit-scrollbar-thumb{background:#c9a227;border-radius:99px}
+.board-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;background:transparent;padding:2px 1px}
+.board-grid .sec-tile{min-width:0;width:100%;aspect-ratio:1/1;min-height:0;padding:12% 7% 9%;border-radius:50%;justify-content:center;text-align:center;overflow:hidden;border:3px solid #e6c96e;color:#fff8e1;font-size:clamp(11px,3.2vw,16px);position:relative;transform:translateY(-4px);line-height:1.25;gap:3px;background:radial-gradient(ellipse at 50% 0%,rgba(255,225,150,.42),transparent 62%),repeating-linear-gradient(115deg,rgba(255,255,255,.055) 0 2px,transparent 2px 5px),repeating-linear-gradient(25deg,rgba(0,0,0,.16) 0 1px,transparent 1px 4px),linear-gradient(160deg,#0e6b4a,#084c34 52%,#043322);box-shadow:inset 0 4px 6px rgba(255,248,225,.65),inset 0 -10px 16px rgba(0,0,0,.55),inset 3px 0 8px rgba(255,233,168,.28),0 7px 0 #7a5c0e,0 14px 24px rgba(0,0,0,.45),0 0 0 1px rgba(122,92,14,.85)}
+.board-grid .sec-tile:nth-child(3n+2){background:radial-gradient(ellipse at 50% 0%,rgba(255,225,150,.42),transparent 62%),repeating-linear-gradient(115deg,rgba(255,255,255,.055) 0 2px,transparent 2px 5px),repeating-linear-gradient(25deg,rgba(0,0,0,.16) 0 1px,transparent 1px 4px),linear-gradient(160deg,#12805a,#0a5a3d 52%,#063d29)}
+.board-grid .sec-tile:nth-child(3n){background:radial-gradient(ellipse at 50% 0%,rgba(255,225,150,.42),transparent 62%),repeating-linear-gradient(115deg,rgba(255,255,255,.055) 0 2px,transparent 2px 5px),repeating-linear-gradient(25deg,rgba(0,0,0,.16) 0 1px,transparent 1px 4px),linear-gradient(160deg,#0a5f42,#063f2c 52%,#032a1d)}
+.board-grid .sec-tile .ic{font-size:clamp(20px,5.8vw,30px);line-height:1;color:#ffe9a8;text-shadow:0 0 12px rgba(255,205,90,.85)}
+.board-grid .sec-tile::before{content:'';position:absolute;top:5%;left:14%;right:14%;height:34%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.06));pointer-events:none}
+.board-grid .sec-tile:active{transform:translateY(3px);box-shadow:inset 0 3px 6px rgba(255,248,225,.5),inset 0 -6px 12px rgba(0,0,0,.5),0 1px 0 #7a5c0e,0 6px 12px rgba(0,0,0,.4)}
+.board-hint{text-align:center;color:#0b4d33;font-size:12px;font-weight:800;margin-top:4px;text-shadow:0 1px 0 rgba(255,248,225,.9)}
+@media(max-width:760px){.board-sections{width:calc(100% + 20px);max-width:none;margin:10px -10px;border-radius:12px}}
 </style>
 </head>
 <body class="velvet">
@@ -285,7 +301,7 @@ textarea{font:inherit;font-size:18px;border-radius:12px;border:2px solid var(--t
     <div class="grid" id="prayersHome"></div>
     <p class="note" id="ramadanLine"></p>
   </div>
-<div class="card"><h2>أقسام المشكاة</h2><div class="sec-grid"><button class="sec-tile" data-goto="prayer"><span class="ic">🕌</span>مواقيت الصلاة</button><button class="sec-tile" data-goto="quran"><span class="ic">📖</span>المصحف والتلاوة</button><button class="sec-tile" data-goto="adhkar"><span class="ic">📿</span>الأذكار</button><button class="sec-tile" data-goto="mosque"><span class="ic">📍</span>أقرب مسجد</button><button class="sec-tile" data-goto="radio"><span class="ic">📻</span>الإذاعة والبث</button><button class="sec-tile" data-goto="hadithlib"><span class="ic">📚</span>مكتبة الحديث</button><button class="sec-tile" data-goto="stories"><span class="ic">🌙</span>حكايات الصحابة</button><button class="sec-tile" data-goto="hajj"><span class="ic">🕋</span>الحج والعمرة</button><button class="sec-tile" data-goto="asma"><span class="ic">✨</span>أسماء الله الحسنى</button><button class="sec-tile" data-goto="tasmee"><span class="ic">🎙</span>التسميع</button><button class="sec-tile" data-goto="muhasaba"><span class="ic">✅</span>المحاسبة اليومية</button><button class="sec-tile" data-goto="qibla"><span class="ic">🧭</span>القبلة</button></div></div>
+<div class="board-sections" aria-label="أقسام المشكاة"><h2 class="board-title">أقسام المشكاة</h2><div class="board-inner"><div class="board-scroll"><div class="board-grid" id="boardGrid"></div></div><div class="board-hint">مرر لتحت عشان تشوف كل الأقسام</div></div></div>
   <div class="card">
     <h2>آية اليوم وإعرابها</h2>
     <div class="verse" id="verseText"></div>
@@ -2962,6 +2978,19 @@ const fetchT=(u,o,ms)=>{const c=new AbortController();const t=setTimeout(()=>c.a
 const load=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}};
 const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 function gotoPage(p){const b=document.querySelector('[data-page="'+p+'"]');if(b)b.click()}
+
+/* بناء أزرار الأقسام الـ38 داخل اللوحة من تبويبات البرنامج نفسها */
+(function(){
+  const icons={home:'🏠',prayer:'🕌',calendar:'🗓️',adhkar:'📿',wird:'🌿',sebha:'📿',card:'🎴',quran:'📖',ibtihalat:'🎶',hadith:'📜',sira:'🌙',learn:'🎓',ramadan:'🌙',zakat:'💰',qibla:'🧭',challenge:'🏆',gift:'🎁',ask:'❓',mosque:'📍',hajj:'🕋',radio:'📻',muhasaba:'✅',prayerlog:'📝',adab:'🤲',hadithlib:'📚',stories:'🌙',tasmee:'🎙️',mutashabihat:'🔎',mushaf:'📖',istikhara:'🤲',ruqyah:'🛡️',asma:'✨',diary:'📓',favorites:'⭐',challenges:'🎯',hikam:'💎',backup:'💾',langs:'🌍'};
+  const grid=document.getElementById('boardGrid');
+  if(!grid)return;
+  document.querySelectorAll('#tabs button').forEach(b=>{
+    const t=document.createElement('button');
+    t.className='sec-tile';t.dataset.goto=b.dataset.page;
+    t.innerHTML='<span class="ic">'+(icons[b.dataset.page]||'✨')+'</span>'+b.textContent.trim();
+    grid.appendChild(t);
+  });
+})();
 document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>gotoPage(b.dataset.goto));
 function detailsCard(title,sub,body,src){
  return '<details class="item"><summary style="font-size:21px">'+esc(title)+(sub?' <span class="src">'+esc(sub)+'</span>':'')+'</summary><div style="margin-top:8px">'+body+(src?'<p class="src">'+esc(src)+'</p>':'')+'</div></details>';
