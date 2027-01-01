@@ -1640,6 +1640,10 @@ function alertSupportText(){
    بعد نشر خادم Cloudflare Worker المجاني، حط رابطه هنا بس.
    المفتاح العام بييجي من الخادم نفسه، والمفتاح الخاص ما يتحطش هنا أبدًا. */
 const PUSH_API='https://mishkat-prayer-push.arabicnagi66.workers.dev';
+/* المفتاح العام لخدمة التنبيهات. عام بطبيعته ومش سر، ووجوده هنا مقصود:
+   عشان ما يبقاش فيه أي طلب نت بين ضغطة الزرار وطلب الاشتراك، والآيفون بيرفض
+   الاشتراك لو ضاعت لمسة المستخدم في النص. */
+const PUSH_VAPID_KEY='z6flabeNKT8JRRAYwUHVI0oICIns-OkwVAk5bAKsHSzdFktkwp4yGp87kgDXVpsapE7izLprv4GscqAsKKHFFQ';
 function urlBase64ToUint8Array(base64){
   const padding='='.repeat((4-base64.length%4)%4);
   const raw=atob((base64+padding).replace(/-/g,'+').replace(/_/g,'/'));
@@ -1680,6 +1684,13 @@ async function syncPushSchedule(schedule){
 }
 async function enablePushAlerts(){
   const state=$('notifyState');
+  const ident=pushIdentity();
+  let stepName='start';
+  const fail=async(e)=>{
+    const info=((e&&e.name)?e.name+': ':'')+((e&&e.message)||String(e));
+    state.textContent='ما قدرناش نكمل تفعيل Push دلوقتي ('+info.slice(0,70)+'). جرّب تاني، أو نزّل تنبيهات التقويم 60 يوم.';
+    try{await pushApi('/diag',{deviceId:ident.deviceId,token:ident.token,step:stepName,name:(e&&e.name)||'',message:((e&&e.message)||String(e)).slice(0,300),ua:navigator.userAgent,standalone:isStandaloneApp(),permission:('Notification' in window)?Notification.permission:'none'});}catch(e2){}
+  };
   if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!isStandaloneApp()){
     state.textContent='على الآيفون: دوس مشاركة، وبعدين «إضافة إلى الشاشة الرئيسية»، وافتح المشكاة من أيقونتها، وبعدين دوس تفعيل التنبيهات من جوه التطبيق.';
     return;
@@ -1687,33 +1698,44 @@ async function enablePushAlerts(){
   if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)){
     state.textContent=alertSupportText();return;
   }
-  const permission=await Notification.requestPermission();
-  if(permission!=='granted'){
-    state.textContent='التنبيهات اترفضت. فعّلها من إعدادات الموبايل لتنبيهات المشكاة، أو نزّل تنبيهات التقويم.';
-    return;
-  }
-  await syncAlertSchedule();
-  if(!PUSH_API){state.textContent=alertSupportText();return}
   try{
-    state.textContent='بنفعّل تنبيهات التليفون المقفول…';
-    const cfg=await pushApi('/config');
-    if(!cfg.vapidPublicKey)throw new Error('missing-vapid');
+    /* الإذن والاشتراك الأول، من غير أي طلب نت في النص */
+    stepName='permission';
+    const permission=await Notification.requestPermission();
+    if(permission!=='granted'){
+      state.textContent='التنبيهات اترفضت. فعّلها من إعدادات الموبايل لتنبيهات المشكاة، أو نزّل تنبيهات التقويم.';
+      return;
+    }
+    stepName='registration';
     const reg=await navigator.serviceWorker.ready;
+    stepName='subscribe';
     let sub=await reg.pushManager.getSubscription();
     if(!sub){
-      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(cfg.vapidPublicKey)});
+      let key=PUSH_VAPID_KEY;
+      if(!key){stepName='config';const cfg=await pushApi('/config');key=cfg&&cfg.vapidPublicKey}
+      if(!key)throw new Error('missing-vapid-key');
+      try{
+        sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(key)});
+      }catch(e1){
+        /* الآيفون بيرفض الاشتراك لو حس إن اللمسة اتأخرت، فبنعيد المحاولة على طول مرة واحدة */
+        if(!e1||e1.name!=='NotAllowedError')throw e1;
+        await new Promise(r=>setTimeout(r,120));
+        sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(key)});
+      }
     }
+    /* من هنا وطالع شبكة: الاشتراك خلص وبقى في إيدنا */
+    stepName='schedule';
+    state.textContent='تم الاشتراك، بنجهز جدول التنبيهات…';
     const events=await buildAlertEvents(14);
     const place=currentCity();
     const schedule={updated:Date.now(),city:place.name+'، '+place.country,country:place.country,timezone:place.tz,alertBefore:+$('alertBefore').value,adhanAt:$('adhanAt').checked,alertAt:$('alertAt').checked,voice:$('adhanVoice').value,triggers:false,events:events};
     await idbSet('schedule',schedule);
     if(reg.active)reg.active.postMessage({type:'MISHKAT_SCHEDULE',schedule:schedule});
-    const ident=pushIdentity();
-    const cityInfo=currentCity();
-    await pushApi('/subscribe',{deviceId:ident.deviceId,token:ident.token,subscription:sub.toJSON(),schedule:schedule,city:{name:cityInfo.name,country:cityInfo.country,lat:cityInfo.lat,lon:cityInfo.lon,tz:cityInfo.tz,method:cityInfo.method}});
+    stepName='register';
+    await pushApi('/subscribe',{deviceId:ident.deviceId,token:ident.token,subscription:sub.toJSON(),schedule:schedule,city:{name:place.name,country:place.country,lat:place.lat,lon:place.lon,tz:place.tz,method:place.method}});
     state.textContent=alertSupportText();
   }catch(e){
-    state.textContent='ما قدرناش نكمل تفعيل Push دلوقتي. اتأكد من النت وجرّب تاني، أو نزّل تنبيهات التقويم 60 يوم.';
+    await fail(e);
   }
 }
 /* ===== تنبيهات التقويم: حل احتياطي يشتغل والتليفون مقفول من غير نت ===== */
