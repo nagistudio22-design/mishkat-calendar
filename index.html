@@ -7,6 +7,7 @@
 <meta name="description" content="تطبيق المشكاة الإسلامي: مواقيت صلاة وتقويم هجري وأذكار وسبحة وبطاقة اليوم – الأستاذ ناجي البسيوني">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071a33">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="المشكاة">
@@ -24,6 +25,11 @@ header p{display:inline-block;margin:8px 0 2px;padding:5px 24px 7px;border-radiu
 nav.tabs{position:sticky;top:0;z-index:20;background:var(--card);display:flex;gap:6px;overflow-x:auto;padding:10px 8px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 nav.tabs button{flex:1 0 auto;background:var(--soft);color:var(--teal);border:2px solid transparent;font-size:17px;padding:9px 12px}
 nav.tabs button.active{background:var(--teal);color:#fff;border-color:var(--gold)}
+/* سطح المكتب: الأزرار تتلف على كام سطر بدل ما تتقص وتعمل شريط تمرير أفقي */
+@media (min-width:900px){
+  nav.tabs{flex-wrap:wrap;overflow-x:visible;justify-content:center;position:static;row-gap:7px;padding:11px 10px}
+  nav.tabs button{flex:0 0 auto;font-size:14px;padding:6px 10px;min-width:0}
+}
 main{max-width:760px;margin:0 auto;padding:14px 12px 30px}
 section.page{display:none}section.page.active{display:block}
 .card{background:var(--card);border-radius:20px;padding:16px;margin:14px 0;box-shadow:0 3px 14px rgba(13,84,84,.12)}
@@ -297,7 +303,7 @@ textarea{font:inherit;font-size:18px;border-radius:12px;border:2px solid var(--t
   <div class="card">
     <h2>يومك في المشكاة</h2>
     <div id="todayLine">جارٍ التحميل…</div>
-    <div id="nextPrayer"><div>الصلاة القادمة</div><div class="name" id="nextName">—</div><div id="countdown"></div></div>
+    <div id="nextPrayer"><div>الصلاة القادمة</div><div class="name" id="nextName">جاري التحديد…</div><div id="countdown"></div></div>
     <div class="grid" id="prayersHome"></div>
     <p class="note" id="ramadanLine"></p>
   </div>
@@ -390,6 +396,9 @@ textarea{font:inherit;font-size:18px;border-radius:12px;border:2px solid var(--t
     <div class="row">
       <button id="enableNotify">فعّل تنبيهات التليفون المقفول</button>
       <button class="gold" id="downloadCalendarAlerts">نزّل تنبيهات التقويم 60 يوم</button>
+    </div>
+    <div class="row">
+      <button class="soft" id="testPush">ابعت تنبيه تجريبي</button>
     </div>
     <p class="note" id="notifyState"></p>
   </div>
@@ -1364,6 +1373,7 @@ const startParts=cityTodayParts();
 let viewDate=new Date(startParts.y,startParts.m-1,1);
 let selected=new Date(startParts.y,startParts.m-1,startParts.d);
 let todayTimes=null,tomorrowTimes=null,todayTimesKey='',todayRefreshBusy=false,todayRefreshAttemptKey='',todayRefreshAttemptAt=0;
+let todayRetryTimer=null;
 const fired=new Set();
 function hijri(d,tz){try{const o={day:'numeric',month:'long',year:'numeric'};if(tz)o.timeZone=tz;return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',o).format(d)}catch(e){return ''}}
 function hijriDay(d){try{return new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',{day:'numeric'}).format(d)}catch(e){return ''}}
@@ -1396,11 +1406,31 @@ async function fetchTimesParts(p){
   try{localStorage.setItem(key,JSON.stringify(out))}catch(e){}
   return out;
 }
+function timesCacheKey(p){
+  const c=currentCity();
+  return c.country==='مصر'
+    ?'mishkat-times-'+c.name+'-'+ymdKey(p)
+    :'mishkat-times-'+c.country+'-'+c.name+'-'+c.method+'-'+ymdKey(p);
+}
+function cachedTimesFor(p){
+  try{const raw=localStorage.getItem(timesCacheKey(p));if(!raw)return null;const o=JSON.parse(raw);return o&&o.Fajr?o:null}catch(e){return null}
+}
+/* المواقيت المحفوظة تظهر على طول قبل ما النت يرد، عشان «الصلاة القادمة» ما تفضلش فاضية */
+function paintFromCache(){
+  if(todayTimes)return true;
+  const p=cityTodayParts();
+  const c=cachedTimesFor(p);
+  if(!c)return false;
+  todayTimes=c;todayTimesKey=selectionKey()+'-'+ymdKey(p);
+  renderPrayersInto($('prayersHome'),todayTimes,p);
+  tick();
+  return true;
+}
 function fetchTimes(d){return fetchTimesParts(partsYMD(d))}
 async function refreshTodayTimes(force){
   const sel=selectionKey(),p=cityTodayParts(),key=sel+'-'+ymdKey(p);
   if(todayRefreshBusy)return;
-  if(!force&&todayRefreshAttemptKey===key&&Date.now()-todayRefreshAttemptAt<60000)return;
+  if(!force&&todayRefreshAttemptKey===key&&Date.now()-todayRefreshAttemptAt<20000)return;
   todayRefreshBusy=true;todayRefreshAttemptKey=key;todayRefreshAttemptAt=Date.now();
   try{
     const pair=await Promise.all([fetchTimesParts(p),fetchTimesParts(addDaysYMD(p,1))]);
@@ -1410,7 +1440,15 @@ async function refreshTodayTimes(force){
     renderPrayersInto($('prayersHome'),todayTimes,p);
     tick();syncAlertSchedule();
   }catch(e){
-    if(sel===selectionKey())$('todayLine').textContent='مش قادر أجيب المواقيت دلوقتي، اتأكد من النت ودوس حدّث المواقيت.';
+    if(sel===selectionKey()){
+      $('todayLine').textContent='مش قادر أجيب المواقيت دلوقتي، اتأكد من النت ودوس حدّث المواقيت.';
+      if(!todayTimes){
+        const nn=$('nextName');
+        if(nn)nn.textContent=navigator.onLine===false?'محتاج نت عشان يجيب المواقيت':'المواقيت مش راجعة، بجرب تاني…';
+      }
+      clearTimeout(todayRetryTimer);
+      todayRetryTimer=setTimeout(()=>{todayRefreshAttemptAt=0;todayRefreshAttemptKey='';refreshTodayTimes(true)},15000);
+    }
   }finally{todayRefreshBusy=false}
 }
 function renderPrayersInto(box,times,when){
@@ -1471,7 +1509,7 @@ function paintNextPrayer(key,text){
 }
 function tick(){
   const p=cityTodayParts();
-  if(!todayTimes||todayTimesKey!==selectionKey()+'-'+ymdKey(p)){refreshTodayTimes();if(!todayTimes)return}
+  if(!todayTimes||todayTimesKey!==selectionKey()+'-'+ymdKey(p)){paintFromCache();refreshTodayTimes();if(!todayTimes)return}
   const nowMs=Date.now(),tz=currentCity().tz;let next=null;
   for(const[k,ar]of PRAYERS){if(k==='Sunrise')continue;
     const t=zonedTimestamp(p,todayTimes[k],tz);
@@ -1601,7 +1639,7 @@ function alertSupportText(){
 /* ===== تنبيهات Push المجانية والتليفون مقفول =====
    بعد نشر خادم Cloudflare Worker المجاني، حط رابطه هنا بس.
    المفتاح العام بييجي من الخادم نفسه، والمفتاح الخاص ما يتحطش هنا أبدًا. */
-const PUSH_API='';
+const PUSH_API='https://mishkat-prayer-push.arabicnagi66.workers.dev';
 function urlBase64ToUint8Array(base64){
   const padding='='.repeat((4-base64.length%4)%4);
   const raw=atob((base64+padding).replace(/-/g,'+').replace(/_/g,'/'));
@@ -1636,7 +1674,8 @@ async function syncPushSchedule(schedule){
   const sub=await reg.pushManager.getSubscription();
   if(!sub)return false;
   const ident=pushIdentity();
-  await pushApi('/schedule',{deviceId:ident.deviceId,token:ident.token,subscription:sub.toJSON(),schedule:schedule});
+  const cityInfo=currentCity();
+  await pushApi('/schedule',{deviceId:ident.deviceId,token:ident.token,subscription:sub.toJSON(),schedule:schedule,city:{name:cityInfo.name,country:cityInfo.country,lat:cityInfo.lat,lon:cityInfo.lon,tz:cityInfo.tz,method:cityInfo.method}});
   return true;
 }
 async function enablePushAlerts(){
@@ -1670,7 +1709,8 @@ async function enablePushAlerts(){
     await idbSet('schedule',schedule);
     if(reg.active)reg.active.postMessage({type:'MISHKAT_SCHEDULE',schedule:schedule});
     const ident=pushIdentity();
-    await pushApi('/subscribe',{deviceId:ident.deviceId,token:ident.token,subscription:sub.toJSON(),schedule:schedule});
+    const cityInfo=currentCity();
+    await pushApi('/subscribe',{deviceId:ident.deviceId,token:ident.token,subscription:sub.toJSON(),schedule:schedule,city:{name:cityInfo.name,country:cityInfo.country,lat:cityInfo.lat,lon:cityInfo.lon,tz:cityInfo.tz,method:cityInfo.method}});
     state.textContent=alertSupportText();
   }catch(e){
     state.textContent='ما قدرناش نكمل تفعيل Push دلوقتي. اتأكد من النت وجرّب تاني، أو نزّل تنبيهات التقويم 60 يوم.';
@@ -1816,6 +1856,22 @@ $('prevMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCal()
 $('nextMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCal()};
 $('goToday').onclick=()=>{const p=cityTodayParts();selected=new Date(p.y,p.m-1,p.d);viewDate=new Date(p.y,p.m-1,1);renderCal();showDay(selected)};
 $('enableNotify').onclick=()=>enablePushAlerts();
+$('testPush').onclick=async()=>{
+  const state=$('notifyState');
+  if(!PUSH_API){state.textContent=alertSupportText();return}
+  if(!localStorage.getItem('mishkat-push-device')||!localStorage.getItem('mishkat-push-token')){
+    state.textContent='فعّل تنبيهات التليفون المقفول الأول، وبعد كده ابعت التنبيه التجريبي.';
+    return;
+  }
+  try{
+    state.textContent='بنبعت التنبيه التجريبي…';
+    const ident=pushIdentity();
+    const r=await pushApi('/test',{deviceId:ident.deviceId,token:ident.token});
+    state.textContent=r&&r.ok?'اتبعت تنبيه تجريبي، اقفل الشاشة واستنى ثانية هتلاقيه وصل.':'ما قدرناش نبعت التنبيه التجريبي دلوقتي، جرّب تاني بعد شوية.';
+  }catch(e){
+    state.textContent='ما قدرناش نبعت التنبيه التجريبي. اتأكد من النت إنك مفعّل التنبيهات، وجرّب تاني.';
+  }
+};
 $('downloadCalendarAlerts').onclick=()=>downloadCalendarAlerts();
 $('notifyState').textContent=alertSupportText();
 /* الأذكار */
