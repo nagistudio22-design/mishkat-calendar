@@ -1761,7 +1761,7 @@ async function downloadCalendarAlerts(){
     return;
   }
   try{
-    state.textContent='بنجهز تنبيهات التقويم 60 يوم…';
+    state.textContent='بنجهز ملف التنبيهات 60 يوم… استنى شوية، الملف بيتبني من مواقيت الصلاة.';
     const events=(await buildAlertEvents(60)).filter(ev=>ev.at>Date.now());
     if(!events.length)throw new Error('no-events');
     const place=currentCity();
@@ -1798,7 +1798,11 @@ async function downloadCalendarAlerts(){
     const content=lines.map(icsFold).join('\r\n')+'\r\n';
     const blob=new Blob([content],{type:'text/calendar;charset=utf-8'});
     const file=new File([blob],'mishkat-prayer-alerts-60-days.ics',{type:'text/calendar'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
+    /* على الآيفون بنشارك الملف عشان يتحفظ في التقويم بسهولة.
+       على أندرويد بننزّله على طول: ورقة المشاركة كانت بتضيع الملف
+       على شاشات كتير، والتنزيل المباشر بيشتغل على كروم القديم كمان. */
+    const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+    if(isIOS&&navigator.canShare&&navigator.canShare({files:[file]})){
       await navigator.share({files:[file],title:'تنبيهات صلاة المشكاة'});
     }else{
       const url=URL.createObjectURL(blob);
@@ -1806,7 +1810,7 @@ async function downloadCalendarAlerts(){
       a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),4000);
     }
-    state.textContent='نزل ملف تنبيهات التقويم 60 يوم. افتحه وضيف كل الأحداث لتقويمك، واتأكد إن تنبيهات التقويم مسموحة ومش على الصامت. جدّد الملف قبل ما الـ60 يوم يخلصوا.';
+    state.textContent='نزل ملف تنبيهات التقويم 60 يوم في مجلد التنزيلات. افتحه واختار التقويم عشان تضيف الأحداث، واتأكد إن تنبيهات التقويم مسموحة ومش على الصامت. جدّد الملف قبل ما الـ60 يوم يخلصوا.';
   }catch(e){
     if(e&&e.name==='AbortError'){state.textContent='اتلغى إرسال ملف التقويم.';return}
     state.textContent='ما قدرناش نجهز ملف التقويم دلوقتي. اتأكد من النت وجرّب تاني.';
