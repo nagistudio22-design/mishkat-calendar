@@ -1563,14 +1563,20 @@ async function buildAlertEvents(days){
   const sel=selectionKey(),tz=currentCity().tz,base=cityTodayParts();
   const dayParts=Array.from({length:days},(_,add)=>addDaysYMD(base,add));
   for(let start=0;start<dayParts.length;start+=10){
+    /* يوم بيفشل في الجلب بيتجرب تاني، عشان ملف التقويم ما يطلعش ناقص أيام */
+    const fetchDay=async(p)=>{
+      for(let attempt=0;attempt<3;attempt++){
+        try{return await fetchTimesParts(p)}
+        catch(e){if(attempt===2)return null;await new Promise(r=>setTimeout(r,250*(attempt+1)))}
+      }
+      return null;
+    };
     const batch=await Promise.all(dayParts.slice(start,start+10).map(async(p,offset)=>{
       const add=start+offset;
-      try{
-        const times=add===0&&todayTimes&&todayTimesKey===sel+'-'+ymdKey(p)?todayTimes
-          :add===1&&tomorrowTimes&&todayTimesKey===sel+'-'+ymdKey(base)?tomorrowTimes
-          :await fetchTimesParts(p);
-        return {p:p,times:times};
-      }catch(e){return {p:p,times:null}}
+      const times=add===0&&todayTimes&&todayTimesKey===sel+'-'+ymdKey(p)?todayTimes
+        :add===1&&tomorrowTimes&&todayTimesKey===sel+'-'+ymdKey(base)?tomorrowTimes
+        :await fetchDay(p);
+      return {p:p,times:times};
     }));
     if(sel!==selectionKey())break;
     batch.forEach(({p,times})=>{
