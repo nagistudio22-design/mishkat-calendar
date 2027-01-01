@@ -1,4 +1,4 @@
-const CACHE = 'mishkat-app-v44';
+const CACHE = 'mishkat-app-v43';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/logo-transparent.png', 'adhan.mp3', 'adhan-minshawi.mp3', 'adhan-hussary.mp3', 'sahaba/abu-bakr-01.jpg', 'sahaba/abu-bakr-02.jpg', 'sahaba/abu-bakr-03.jpg', 'gift-huwaini.jpg', 'board-emerald.jpg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -139,12 +139,10 @@ self.addEventListener('push', e => {
       try { body = e.data ? e.data.text() : ''; } catch (err2) {}
     }
     if (title || body) {
-      let tag = '';
-      try { tag = (data && data.tag) || ''; } catch (err) {}
       await self.registration.showNotification(title || 'المشكاة – ناجي البسيوني', {
         body: body || 'تنبيه من تطبيق المشكاة',
         icon: 'icons/icon-192.png', badge: 'icons/icon-192.png',
-        tag: tag || ('mishkat-push-' + Date.now()), vibrate: [300, 150, 300],
+        tag: 'mishkat-push-' + Date.now(), vibrate: [300, 150, 300],
         requireInteraction: true, data: { url: url }
       });
       return;
