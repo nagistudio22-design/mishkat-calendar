@@ -398,7 +398,7 @@ textarea{font:inherit;font-size:18px;border-radius:12px;border:2px solid var(--t
       <button class="gold" id="downloadCalendarAlerts">نزّل تنبيهات التقويم 60 يوم</button>
     </div>
     <div class="row">
-      <button class="soft" id="testPush">ابعت تنبيه تجريبي</button>
+      <button class="soft" id="testPush">ابعت تنبيه تجريبي بعد دقيقة</button>
     </div>
     <p class="note" id="notifyState"></p>
   </div>
@@ -1864,10 +1864,12 @@ $('testPush').onclick=async()=>{
     return;
   }
   try{
-    state.textContent='بنبعت التنبيه التجريبي…';
+    state.textContent='بنظبط التنبيه التجريبي…';
     const ident=pushIdentity();
-    const r=await pushApi('/test',{deviceId:ident.deviceId,token:ident.token});
-    state.textContent=r&&r.ok?'اتبعت تنبيه تجريبي، اقفل الشاشة واستنى ثانية هتلاقيه وصل.':'ما قدرناش نبعت التنبيه التجريبي دلوقتي، جرّب تاني بعد شوية.';
+    const r=await pushApi('/test',{deviceId:ident.deviceId,token:ident.token,delay:60});
+    state.textContent=r&&r.ok
+      ?'التنبيه التجريبي هيوصلك بعد حوالي دقيقة. اقفل الشاشة دلوقتي واستنى، ولو وصلك يبقى التنبيهات شغالة والتليفون مقفول.'
+      :'ما قدرناش نضبط التنبيه التجريبي دلوقتي، جرّب تاني بعد شوية.';
   }catch(e){
     state.textContent='ما قدرناش نبعت التنبيه التجريبي. اتأكد من النت إنك مفعّل التنبيهات، وجرّب تاني.';
   }
